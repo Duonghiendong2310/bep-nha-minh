@@ -60,6 +60,7 @@
       <ul class="nav-links" id="navLinks" role="tablist" aria-label="Điều hướng chính">
         <li><a href="#muc-tu-lanh" data-view="fridge" id="navFridgeView">Tủ lạnh</a></li>
         <li><a href="#muc-thuc-don" data-view="planner" id="navPlannerView">Thực đơn 7 ngày</a></li>
+        <li><a href="#muc-di-cho" data-view="shopping" id="navShoppingView">Đi chợ</a></li>
         <li><a href="#tinh-nang" data-view="meals" id="navHomeMeals">Mâm cơm</a></li>
         <li><a href="#muc-gym" data-view="gym" id="navGymView">Tính calo</a></li>
         <li><a href="#muc-kimchi" data-view="kimchi" id="navKimchiView">Kim chi</a></li>
@@ -1001,6 +1002,77 @@
         </div>
       </section>
     </div>
+
+    <!-- ============================================================
+         PHẦN 4: DANH SÁCH ĐI CHỢ
+    ============================================================ -->
+    <div id="shoppingView" class="view-hidden">
+      <section id="muc-di-cho" class="bep2-section">
+        <div class="container">
+          <div class="gym-top-bar">
+            <button type="button" class="btn btn-secondary" id="btnBackFromShopping" style="padding: 0.58rem 1.15rem; font-size: 0.86rem;">
+              ← Quay lại Trang chủ
+            </button>
+            <span class="pill gold">Phần 4 · Danh sách đi chợ</span>
+          </div>
+
+          <div class="bep2-page-head">
+            <div>
+              <span class="section-eyebrow">Gộp trùng · Trừ tồn kho Tủ lạnh · Tính tiền dự kiến</span>
+              <h2>Danh sách đi chợ</h2>
+              <p class="bep2-page-sub">Tự tổng hợp từ Thực đơn 7 ngày và trừ sẵn nguyên liệu còn hạn trong Tủ lạnh. Chỉ cập nhật vào Tủ lạnh khi bạn bấm xác nhận nhập hàng.</p>
+            </div>
+            <div class="pill-row" id="shopSummaryPills"></div>
+          </div>
+
+          <div class="glass-surface bep2-card">
+            <div class="bep2-planner-toolbar" style="margin-bottom:0.7rem;">
+              <button type="button" class="btn btn-gold" id="btnShopSyncPlan" style="padding:0.54rem 1rem;font-size:0.85rem;">🔄 Đồng bộ từ Thực đơn 7 ngày</button>
+              <button type="button" class="btn btn-cypress" id="btnConfirmImportFridge" style="padding:0.54rem 1.05rem;font-size:0.85rem;">📥 Xác nhận nhập hàng vào Tủ lạnh</button>
+            </div>
+            <div id="shopWarnings" class="bep2-warn-banner" style="display:none;margin-bottom:0.75rem;"></div>
+            <div id="shopCoveredNote" class="bep2-info-banner" style="display:none;margin-bottom:0.75rem;"></div>
+
+            <form id="shopAddForm" class="bep2-form-grid">
+              <div class="bep2-field bep2-field-full">
+                <label for="shopNameInput">Thêm / sửa món đi chợ</label>
+                <input type="text" id="shopNameInput" list="fridgeIngDatalist" placeholder="Vd: Hành lá, Nước mắm, Táo tươi..." required autocomplete="off" />
+              </div>
+              <div class="bep2-field">
+                <label for="shopQtyInput">Số lượng</label>
+                <input type="number" id="shopQtyInput" min="0.1" step="any" placeholder="500" required />
+              </div>
+              <div class="bep2-field">
+                <label for="shopUnitInput">Đơn vị</label>
+                <select id="shopUnitInput"></select>
+              </div>
+              <div class="bep2-field">
+                <label for="shopCatInput">Nhóm</label>
+                <select id="shopCatInput">
+                  <option value="thit-ca">Thịt cá</option>
+                  <option value="rau-cu">Rau củ</option>
+                  <option value="gia-vi">Gia vị</option>
+                  <option value="do-kho">Đồ khô</option>
+                  <option value="khac">Khác</option>
+                </select>
+              </div>
+              <div class="bep2-field">
+                <label for="shopPriceInput">Tiền dự kiến (đ)</label>
+                <input type="number" id="shopPriceInput" min="0" step="1000" placeholder="Tự ước tính" />
+              </div>
+              <div style="display:flex;gap:0.4rem;align-items:center;">
+                <button type="submit" class="btn btn-primary" id="shopSubmitBtn" style="padding:0.62rem 1rem;font-size:0.85rem;">+ Thêm vào danh sách</button>
+                <button type="button" class="btn btn-secondary" id="shopCancelEditBtn" style="display:none;padding:0.62rem 0.85rem;font-size:0.84rem;">Hủy</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="glass-surface bep2-card">
+            <div id="shopGroupsList"></div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <!-- ============================================================
@@ -1158,5 +1230,6 @@
   <script src="js/bep2-store.js"></script>
   <script src="js/bep2-fridge.js"></script>
   <script src="js/bep2-planner.js"></script>
+  <script src="js/bep2-shopping.js"></script>
 </body>
 </html>
