@@ -1,0 +1,2 @@
+- Step 0: DONE — Split index.html into css/main.css, data/meals-data.js, data/foods-data.js, js/app.js; updated sw.js & MAP.md; verified 0 console errors.
+- Next: Step 1 (Tủ lạnh, đơn vị chuẩn, nút Đã nấu, backup JSON v3).

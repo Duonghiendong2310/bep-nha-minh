@@ -1,5 +1,8 @@
-const CACHE_NAME = "bep-nha-minh-pwa-v2";
-const PRECACHE = ["/", "/index.html", "/logo.svg", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest", "/cats/cats.json", "/cats/ca-kho.svg"];
+const CACHE_NAME = "bep-nha-minh-pwa-v3";
+const PRECACHE = [
+  "/", "/index.html", "/css/main.css", "/data/meals-data.js", "/data/foods-data.js", "/js/app.js",
+  "/logo.svg", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest", "/cats/cats.json", "/cats/ca-kho.svg"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
