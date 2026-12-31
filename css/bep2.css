@@ -54,11 +54,16 @@
   align-items: end;
 }
 
+.bep2-form-grid > * {
+  min-width: 0;
+}
+
 .bep2-field {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   min-width: 0;
+  max-width: 100%;
 }
 
 .bep2-field label {
@@ -69,7 +74,9 @@
 
 .bep2-field input,
 .bep2-field select {
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   padding: 0.58rem 0.72rem;
   border-radius: 12px;
@@ -78,6 +85,16 @@
   color: var(--ink-primary);
   font-family: inherit;
   font-size: 0.88rem;
+}
+
+.bep2-field input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
 }
 
 .bep2-field input:focus,
@@ -644,10 +661,14 @@
   .bep2-section {
     padding: 1.4rem 0 2.6rem;
   }
-  .bep2-form-grid {
-    grid-template-columns: 1fr 1fr;
+  .bep2-card {
+    overflow-x: clip;
   }
-  .bep2-form-grid .bep2-field-full {
+  .bep2-form-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .bep2-form-grid .bep2-field-full,
+  .bep2-form-grid .bep2-field-expiry {
     grid-column: 1 / -1;
   }
   .bep2-days-grid,

@@ -1136,63 +1136,42 @@
       }
 
       function parseSingleFoodPhrase(raw) {
-        const clean = normalizeVi(raw);
-        if (!clean) return null;
-
-        const gramMatch = clean.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|gram)\b/);
-        const kgMatch = clean.match(/(\d+(?:[.,]\d+)?)\s*kg\b/);
-        const mlMatch = clean.match(/(\d+(?:[.,]\d+)?)\s*ml\b/);
-        const qtyMatch = clean.match(/^(\d+(?:[.,]\d+)?)\b/) || clean.match(/(\d+(?:[.,]\d+)?)\b/);
-
-        const foodOnly = normalizeVi(extractQtyAndFoodName(raw).foodName);
-        const foodWordCount = foodOnly ? foodOnly.split(/\s+/).filter(Boolean).length : 0;
-
+        if (!raw || !String(raw).trim()) return null;
         const allFoods = [...customFoods, ...FOOD_CALORIES];
+
         let matchedFood = null;
-        let bestLen = 0;
-        let bestKey = "";
-        for (const f of allFoods) {
-          for (const key of f.keys) {
-            if (hasWholePhrase(clean, key) && key.length > bestLen) {
-              bestLen = key.length;
-              bestKey = key;
-              matchedFood = f;
-            }
-          }
+        let parsed = null;
+        if (window.Bep2Matcher) {
+          const res = window.Bep2Matcher.matchExact(raw, allFoods);
+          matchedFood = res.item;
+          parsed = res.parsed;
         }
-        // Tránh từ khóa chung quá ngắn (vd "ca", "ga", "bo") nhận nhầm món có tên riêng nhiều từ
-        if (matchedFood && bestKey) {
-          const keyWords = bestKey.split(/\s+/).filter(Boolean).length;
-          if (keyWords === 1 && foodWordCount >= 3 && bestKey.length <= 4) {
-            matchedFood = null;
-          }
-        }
-        if (!matchedFood) return null;
+        if (!matchedFood || !parsed) return null;
 
         let factor = 1;
         let labelQty = "";
         let totalGrams = matchedFood.gramsPerUnit;
 
-        if (gramMatch) {
-          const grams = parseFloat(gramMatch[1].replace(",", "."));
+        if (parsed.exactGrams != null) {
+          const grams = parsed.exactGrams;
           factor = grams / matchedFood.gramsPerUnit;
           totalGrams = Math.round(grams);
-          labelQty = `${formatQty(grams)}g ${matchedFood.name}`;
-        } else if (kgMatch) {
-          const grams = parseFloat(kgMatch[1].replace(",", ".")) * 1000;
-          factor = grams / matchedFood.gramsPerUnit;
-          totalGrams = Math.round(grams);
-          labelQty = `${formatQty(grams / 1000)}kg ${matchedFood.name}`;
-        } else if (mlMatch) {
-          const ml = parseFloat(mlMatch[1].replace(",", "."));
+          labelQty = parsed.unit === "kg"
+            ? `${formatQty(grams / 1000)}kg ${matchedFood.name}`
+            : `${formatQty(grams)}g ${matchedFood.name}`;
+        } else if (parsed.exactMl != null) {
+          const ml = parsed.exactMl;
           factor = ml / matchedFood.gramsPerUnit;
           totalGrams = Math.round(ml);
-          labelQty = `${formatQty(ml)}ml ${matchedFood.name}`;
+          labelQty = parsed.unit === "l"
+            ? `${formatQty(ml / 1000)}l ${matchedFood.name}`
+            : `${formatQty(ml)}ml ${matchedFood.name}`;
         } else {
-          const qty = qtyMatch ? parseFloat(qtyMatch[1].replace(",", ".")) : 1;
-          factor = Math.max(0.1, qty);
+          factor = Math.max(0.1, parsed.qty || 1);
           totalGrams = Math.round(matchedFood.gramsPerUnit * factor);
-          labelQty = `${formatQty(factor)} ${matchedFood.unit} ${matchedFood.name} (~${totalGrams}g)`;
+          labelQty = matchedFood.unit === "100g"
+            ? `${formatQty(totalGrams)}g ${matchedFood.name}`
+            : `${formatQty(factor)} ${matchedFood.unit} ${matchedFood.name} (~${totalGrams}g)`;
         }
 
         return {
@@ -1210,7 +1189,7 @@
       }
 
       function parseFoodInputText(text) {
-        const parts = text.split(/[,+;]+/).map((s) => s.trim()).filter(Boolean);
+        const parts = String(text || "").split(/(?:(?<!\d),|,(?!\d)|[+;])+/).map((s) => s.trim()).filter(Boolean);
         const results = [];
         for (const p of parts) {
           const parsed = parseSingleFoodPhrase(p);

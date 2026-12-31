@@ -4,7 +4,8 @@
 - `css/main.css`: Toàn bộ style gốc v1 (Van Gogh palette, glassmorphism, responsive).
 - `css/bep2.css`: Style bổ sung cho 5 phần v2, kế thừa biến CSS gốc, ưu tiên mobile.
 - `data/meals-data.js`: `DISH_ART`, `MEAL_SETS` (9 mâm / 27 món), `MEAL_SALT_DATA`.
-- `data/foods-data.js`: `FOOD_CALORIES` (83 món), `FOOD_SALT_MAP`, `UNIT_DEFAULT_GRAMS`.
+- `data/foods-data.js`: `FOOD_CALORIES` (83 món + `exactAliases`), `FOOD_SALT_MAP`, `UNIT_DEFAULT_GRAMS`.
+- `js/bep2-matcher.js`: Hàm chuẩn hóa & khớp tên chính xác chung cho Tủ lạnh và Dinh dưỡng (NFC, giữ dấu, mỳ→mì, tách lượng/đơn vị).
 - `data/bep2-catalog.js`: Từ điển nguyên liệu chuẩn, hệ số quy đổi đơn vị, 39 món lẻ (27 món mâm + 12 sáng), chất xơ & tính cách 30 mèo.
 - `js/app.js`: Logic v1 (mâm cơm, TDEE, nhật ký, lịch 365 ngày, 30 mèo, cẩm nang 7 ngày, backup) + bridge `window.BepV1`.
 - `js/bep2-store.js`: Store key v2, event bus `Bep2Bus`, kiểm tra hạn dùng & Sao lưu JSON v3 (tương thích ngược v2).

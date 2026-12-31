@@ -75,36 +75,78 @@
 
   const INGREDIENT_BY_ID = Object.fromEntries(INGREDIENT_CATALOG.map((x) => [x.id, x]));
 
+  const INGREDIENT_EXACT_ALIASES = {
+    "uc-ga": ["ức gà", "ức gà phi lê", "gà phi lê", "thịt gà", "đùi gà"],
+    "thit-nac-vai": ["thịt heo", "thịt nạc vai", "nạc vai", "thịt lợn", "thịt bằm", "thịt nạc bằm", "thịt heo nạc vai"],
+    "thit-than-heo": ["thịt thăn", "thăn heo", "thịt thăn heo", "thịt thăn heo nạc"],
+    "thit-bo": ["thịt bò", "bò thăn", "thịt bò thăn"],
+    "ca-loc": ["cá lóc", "cá quả", "cá lóc cắt khúc"],
+    "tom-the": ["tôm", "tôm thẻ", "tôm tươi", "tôm thẻ tươi", "tôm sú"],
+    "tom-kho": ["tôm khô"],
+    "trung-ga": ["trứng", "trứng gà", "trứng gà ta"],
+    "trung-cut": ["trứng cút"],
+    "dau-phu": ["đậu phụ", "đậu hũ", "đậu phụ trắng", "đậu hũ trắng"],
+    "dau-phu-non": ["đậu phụ non", "tàu hũ non"],
+    "gio-song": ["giò sống", "mọc", "mọc tươi", "chả lụa", "giò lụa"],
+    "ca-chua": ["cà chua", "cà chua chín"],
+    "rau-ngot": ["rau ngót", "rau ngót tươi"],
+    "rau-muong": ["rau muống"],
+    "dua-chuot": ["dưa chuột", "dưa leo"],
+    "dua-thom": ["dứa", "thơm", "dứa gọt sẵn"],
+    "bi-do": ["bí đỏ", "bí ngô"],
+    "cai-chip": ["cải chíp", "rau cải chíp", "cải thìa"],
+    "cai-thao": ["cải thảo"],
+    "muop-huong": ["mướp", "mướp hương"],
+    "mong-toi": ["mồng tơi", "rau mồng tơi"],
+    "hoa-thien-ly": ["hoa thiên lý", "thiên lý"],
+    "dau-bap": ["đậu bắp"],
+    "gia-do": ["giá đỗ", "giá"],
+    "dau-rong": ["đậu rồng"],
+    "rau-song": ["rau sống", "xà lách", "rau thơm"],
+    "nam-kim-cham": ["nấm kim châm"],
+    "nam-huong": ["nấm hương", "nấm đông cô"],
+    "kim-chi": ["kim chi", "kimchi", "kim chi cải thảo"],
+    "dua-cai-chua": ["dưa cải chua", "dưa chua", "dưa cải muối chua"],
+    "khoai-lang": ["khoai lang", "khoai mật"],
+    "chuoi": ["chuối", "chuối chín"],
+    "hanh-la": ["hành lá", "hành ngò", "rau mùi", "rau ôm"],
+    "sau-chanh": ["sấu", "chanh", "chanh tươi", "me chín"],
+    "gao": ["gạo", "gạo st25", "gạo lứt"],
+    "yen-mach": ["yến mạch", "yến mạch cán dẹt"],
+    "banh-mi-den": ["bánh mì", "bánh mì đen", "bánh mì nguyên cám", "bánh mì lát"],
+    "banh-trang": ["bánh tráng", "bún tươi", "bún"],
+    "banh-pho": ["bánh phở", "miến", "miến dong", "bánh cuốn"],
+    "hat-sen": ["hạt sen"],
+    "sua-chua": ["sữa chua", "sữa chua không đường"],
+    "sua-dau-nanh": ["sữa tươi", "sữa đậu nành", "sữa"],
+    "hat-dieu": ["hạt điều", "hạnh nhân", "mè rang", "lạc"],
+    "nuoc-dua": ["nước dừa", "nước dừa tươi"],
+    "gung-toi-hanh": ["gừng", "tỏi", "hành tím", "sả", "ớt", "lá chanh", "gia vị tươi"],
+    "nuoc-mam": ["nước mắm", "nước mắm ngon", "mắm"],
+    "nuoc-tuong": ["nước tương", "xì dầu"],
+    "dau-an": ["dầu ăn", "mật ong", "đường", "muối", "tiêu"]
+  };
+
+  INGREDIENT_CATALOG.forEach((it) => {
+    if (INGREDIENT_EXACT_ALIASES[it.id]) it.exactAliases = INGREDIENT_EXACT_ALIASES[it.id];
+  });
+
   function normText(str) {
-    return String(str || "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/g, "d")
-      .replace(/\s+/g, " ")
-      .trim();
+    if (window.Bep2Matcher) return window.Bep2Matcher.normalizeName(str);
+    return String(str || "").normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
   }
 
   function findIngredientByName(name) {
+    if (!name || !String(name).trim()) return null;
+    if (window.Bep2Matcher) {
+      const res = window.Bep2Matcher.matchExact(name, INGREDIENT_CATALOG);
+      return res.item || null;
+    }
     const q = normText(name);
-    if (!q) return null;
-    // Exact id or name match first
     for (const item of INGREDIENT_CATALOG) {
       if (item.id === q || normText(item.name) === q) return item;
     }
-    // Alias match (longest first)
-    let best = null;
-    let bestLen = 0;
-    for (const item of INGREDIENT_CATALOG) {
-      const candidates = [normText(item.name), ...(item.aliases || []).map(normText)];
-      for (const c of candidates) {
-        if ((q === c || q.includes(c) || c.includes(q)) && c.length > bestLen && c.length >= 2) {
-          best = item;
-          bestLen = c.length;
-        }
-      }
-    }
-    return best;
+    return null;
   }
 
   function normalizeUnitKey(unit) {
