@@ -122,13 +122,37 @@
         document.getElementById("recipeModalTitle").textContent = dish.name;
         document.getElementById("recipeModalDesc").innerHTML = formatBoldKimChi(dish.desc);
 
-        document.getElementById("recipeModalMeta").innerHTML = `
-          <span class="pill gold">~${formatVND(dishTotal)} (${people} người)</span>
-          <span class="pill cobalt">${formatVND(dish.pricePerPerson)} / người</span>
-          <span class="pill cypress">${dish.kcal} kcal · ${dish.protein}g đạm</span>
-          <span class="pill">🧂 ${dish.saltG || 0.6}g muối / phần</span>
-          <span class="pill">⏱ ${dish.prepTime || "15 phút"} · ${dish.difficulty || "Dễ"}</span>
-        `;
+        const baseCarb = dish.carb != null ? dish.carb : null;
+        const baseFat = dish.fat != null ? dish.fat : null;
+        const baseFiber = dish.fiber != null ? dish.fiber : null;
+        const renderRecipeMeta = (mult) => {
+          const k = Math.round((dish.kcal || 0) * mult);
+          const p = Math.round((dish.protein || 0) * mult * 10) / 10;
+          const c = baseCarb != null ? Math.round(baseCarb * mult * 10) / 10 : null;
+          const f = baseFat != null ? Math.round(baseFat * mult * 10) / 10 : null;
+          const fb = baseFiber != null ? Math.round(baseFiber * mult * 10) / 10 : null;
+          const salt = Math.round((dish.saltG || 0.6) * mult * 10) / 10;
+          const cost = Math.round((dish.pricePerPerson || 0) * mult);
+          document.getElementById("recipeModalMeta").innerHTML = `
+            <span class="pill gold">~${formatVND(cost)} (${mult} phần)</span>
+            <span class="pill cypress">${k} kcal · Đạm ${p}g</span>
+            ${c != null ? `<span class="pill cobalt">Tinh bột ${c}g</span>` : ""}
+            ${f != null ? `<span class="pill">Chất béo ${f}g</span>` : ""}
+            ${fb != null ? `<span class="pill cypress">Chất xơ ${fb}g</span>` : ""}
+            <span class="pill">🧂 ${salt}g muối</span>
+            <span class="pill">⏱ ${dish.prepTime || "15 phút"} · ${dish.difficulty || "Dễ"}</span>
+            <div style="width:100%;display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;margin-top:0.25rem;">
+              <small style="color:var(--ink-secondary);font-weight:600;">Khẩu phần:</small>
+              ${[0.5, 1, 1.5, 2, people].filter((v, i, a) => a.indexOf(v) === i).map((m) =>
+                `<button type="button" class="bep2-mini-btn ${m === mult ? "gold" : ""}" data-rmult="${m}">${m}x</button>`
+              ).join("")}
+            </div>
+          `;
+          document.querySelectorAll("#recipeModalMeta [data-rmult]").forEach((b) => {
+            b.addEventListener("click", () => renderRecipeMeta(Number(b.dataset.rmult)));
+          });
+        };
+        renderRecipeMeta(1);
 
         const recipeKey = `${meal.id}::${dish.name}`;
         const savedChecks = recipeProgress[recipeKey] || { ing: [], step: [] };
@@ -369,6 +393,13 @@
           document.querySelectorAll("[data-goal-action]").forEach((c) => c.classList.remove("selected"));
           card.classList.add("selected");
           const [kind, val] = card.dataset.goalAction.split(":");
+          const under18 = (Number(document.getElementById("ageInput")?.value) || 28) < 18;
+          if (under18 && val === "cut") {
+            showToast("Người dưới 18 tuổi không áp dụng chế độ giảm cân / cắt calo.");
+            setActiveView(kind === "gym" ? "gym" : "meals");
+            if (kind === "filter") applyMealFilter("all");
+            return;
+          }
           if (kind === "filter") {
             setActiveView("meals");
             applyMealFilter(val);
@@ -589,6 +620,11 @@
       const tdeeResultCard = document.getElementById("tdeeResultCard");
       const profileSavedPill = document.getElementById("profileSavedPill");
 
+      function isUnder18Age() {
+        const v = Number(document.getElementById("ageInput")?.value);
+        return Number.isFinite(v) && v > 0 && v < 18;
+      }
+
       // Khôi phục hồ sơ TDEE người dùng đã lưu từ lần truy cập trước
       const savedProfile = loadStore("bepAmUserProfile", null);
       if (savedProfile) {
@@ -599,21 +635,40 @@
         if (savedProfile.weight) document.getElementById("weightInput").value = savedProfile.weight;
         if (savedProfile.height) document.getElementById("heightInput").value = savedProfile.height;
         if (savedProfile.activity) document.getElementById("activityInput").value = String(savedProfile.activity);
-        if (savedProfile.goal) document.getElementById("goalInput").value = savedProfile.goal;
+        let restoredGoal = savedProfile.goal || "maintain";
+        let restoredAdjust = typeof savedProfile.manualCalorieAdjust === "number" ? savedProfile.manualCalorieAdjust : 0;
+        // Bảo vệ người dưới 18 tuổi: tự động chuyển mục tiêu "cut" đã lưu & bỏ cắt giảm calo
+        if (Number(savedProfile.age) > 0 && Number(savedProfile.age) < 18) {
+          let changed = false;
+          if (restoredGoal === "cut") { restoredGoal = "maintain"; changed = true; }
+          if (restoredAdjust !== 0) { restoredAdjust = 0; changed = true; }
+          if (changed) {
+            saveStore("bepAmUserProfile", { ...savedProfile, goal: restoredGoal, manualCalorieAdjust: 0 });
+          }
+        }
+        document.getElementById("goalInput").value = restoredGoal;
         if (savedProfile.proteinPerKg) document.getElementById("proteinPerKgInput").value = String(savedProfile.proteinPerKg);
-        if (typeof savedProfile.manualCalorieAdjust === "number") manualCalorieAdjust = savedProfile.manualCalorieAdjust;
+        manualCalorieAdjust = restoredAdjust;
         if (profileSavedPill) profileSavedPill.textContent = "✓ Đã khôi phục hồ sơ";
       }
 
       function persistTDEEProfile() {
         hasSavedTdeeProfile = true;
+        const rawAge = Number(document.getElementById("ageInput").value) || 28;
+        const under18 = rawAge < 18;
+        let goalVal = document.getElementById("goalInput").value;
+        if (under18 && goalVal === "cut") {
+          goalVal = "maintain";
+          document.getElementById("goalInput").value = "maintain";
+        }
+        if (under18) manualCalorieAdjust = 0;
         const profile = {
           gender: tdeeForm.querySelector('input[name="gender"]:checked').value,
-          age: Number(document.getElementById("ageInput").value) || 28,
+          age: rawAge,
           weight: Number(document.getElementById("weightInput").value) || 68,
           height: Number(document.getElementById("heightInput").value) || 172,
           activity: document.getElementById("activityInput").value,
-          goal: document.getElementById("goalInput").value,
+          goal: goalVal,
           proteinPerKg: Number(document.getElementById("proteinPerKgInput").value) || 1.8,
           manualCalorieAdjust
         };
@@ -623,11 +678,67 @@
 
       function calculateTDEE(withFlash = true) {
         const gender = tdeeForm.querySelector('input[name="gender"]:checked').value;
-        const age = Math.max(15, Math.min(80, Number(document.getElementById("ageInput").value) || 28));
-        const weight = Math.max(35, Math.min(160, Number(document.getElementById("weightInput").value) || 68));
-        const height = Math.max(130, Math.min(220, Number(document.getElementById("heightInput").value) || 172));
+        const age = Math.max(6, Math.min(80, Number(document.getElementById("ageInput").value) || 28));
+        const weight = Math.max(20, Math.min(160, Number(document.getElementById("weightInput").value) || 68));
+        const height = Math.max(100, Math.min(220, Number(document.getElementById("heightInput").value) || 172));
         const activity = Number(document.getElementById("activityInput").value) || 1.55;
-        const goal = document.getElementById("goalInput").value;
+        const goalEl = document.getElementById("goalInput");
+        const cutOpt = goalEl ? goalEl.querySelector('option[value="cut"]') : null;
+        const under18 = age < 18;
+
+        // Khóa / mở tùy chọn giảm cân ở mọi nơi
+        if (cutOpt) cutOpt.disabled = under18;
+        const mealCutBtn = document.querySelector('#mealFilters [data-filter="cut"]');
+        if (mealCutBtn) {
+          mealCutBtn.style.display = under18 ? "none" : "";
+          mealCutBtn.disabled = under18;
+        }
+        const under18Box = document.getElementById("under18NutritionNotice");
+        if (under18Box) under18Box.style.display = under18 ? "block" : "none";
+
+        if (under18) {
+          if (goalEl && goalEl.value === "cut") {
+            goalEl.value = "maintain";
+            persistTDEEProfile();
+          }
+          if (activeFilter === "cut") applyMealFilter("all", false);
+          manualCalorieAdjust = 0;
+
+          // KHÔNG dùng công thức Mifflin-St Jeor để đặt mục tiêu calo cho người dưới 18 tuổi
+          currentBmrKcal = 0;
+          currentTargetKcal = 0;
+          currentTargetProteinG = 0;
+          currentTargetSaltG = 4.0;
+
+          document.getElementById("bmrVal").textContent = "—";
+          document.getElementById("tdeeVal").textContent = "—";
+          document.getElementById("targetVal").textContent = "Không áp mức calo";
+          document.getElementById("tdeeGoalTag").textContent = "Phát triển cân bằng (<18t)";
+
+          document.getElementById("proteinOut").textContent = "Đủ đạm theo bữa ăn gia đình";
+          document.getElementById("carbOut").textContent = "Đủ tinh bột cho học tập & vận động";
+          document.getElementById("fatOut").textContent = "Chất béo lành mạnh vừa đủ";
+          document.getElementById("saltTargetOut").textContent = "Ăn nhạt vừa phải (≤ 4g muối/ngày)";
+
+          document.getElementById("proteinBar").style.width = "60%";
+          document.getElementById("carbBar").style.width = "65%";
+          document.getElementById("fatBar").style.width = "50%";
+          document.getElementById("saltTargetBar").style.width = "75%";
+
+          const gymPlanEl = document.getElementById("gymMealPlan");
+          if (gymPlanEl) {
+            gymPlanEl.innerHTML = `<div class="bep2-info-banner">🌱 <strong>Gợi ý cho lứa tuổi dưới 18:</strong> Ăn đủ 3 bữa chính đa dạng (thịt/cá/trứng/đậu + rau xanh + tinh bột + trái cây tươi), uống đủ nước và ngủ đủ giấc — không áp dụng chế độ cắt giảm calo hay giảm cân.</div>`;
+          }
+
+          if (typeof renderActiveMeal === "function") renderActiveMeal();
+          if (typeof renderFoodLog === "function") renderFoodLog();
+          if (typeof renderWeightTracker === "function") renderWeightTracker();
+          if (typeof renderCatCollection === "function") renderCatCollection();
+          if (window.Bep2Bus) window.Bep2Bus.emit("nutrition:changed", { under18: true });
+          return;
+        }
+
+        const goal = goalEl.value;
         const proteinPerKg = Math.max(1.6, Math.min(2.2, Number(document.getElementById("proteinPerKgInput").value) || 1.8));
 
         const bmr = Math.round(10 * weight + 6.25 * height - 5 * age + (gender === "male" ? 5 : -161));
@@ -693,6 +804,8 @@
         if (typeof renderWeightTracker === "function") {
           renderWeightTracker();
         }
+
+        if (window.Bep2Bus) window.Bep2Bus.emit("nutrition:changed", { under18: false });
 
         if (withFlash) {
           triggerGlassFlash(tdeeResultCard);
@@ -2259,14 +2372,26 @@
         const needBtn = document.getElementById("btnNeedTdee");
         if (needBtn) needBtn.style.display = hasSavedTdeeProfile ? "none" : "inline-flex";
 
-        const remKcal = currentTargetKcal - totalKcal;
-        const remP = Math.round(currentTargetProteinG - totalP);
-
         const kcalText = document.getElementById("gapKcalText");
         const kcalBar = document.getElementById("gapKcalBar");
         const pText = document.getElementById("gapProteinText");
         const pBar = document.getElementById("gapProteinBar");
         const sugBox = document.getElementById("gapProteinSuggest");
+
+        if (isUnder18Age()) {
+          kcalText.textContent = `Đã ghi: ${Math.round(totalKcal).toLocaleString("vi-VN")} kcal (không đặt giới hạn <18t)`;
+          kcalText.style.color = "var(--vg-cypress)";
+          kcalBar.style.width = Math.min(100, totalKcal > 0 ? 55 : 0) + "%";
+          kcalBar.classList.remove("over");
+          pText.textContent = `Đạm đã ghi: ${Math.round(totalP)} g`;
+          pText.style.color = "var(--vg-cobalt)";
+          pBar.style.width = Math.min(100, totalP > 0 ? 55 : 0) + "%";
+          sugBox.innerHTML = `<span style="color:var(--vg-cypress);font-weight:600;">🌱 Chế độ phát triển (<18 tuổi): ăn đủ 3 bữa cân bằng, không cắt giảm calo.</span>`;
+          return;
+        }
+
+        const remKcal = currentTargetKcal - totalKcal;
+        const remP = Math.round(currentTargetProteinG - totalP);
 
         kcalText.textContent = remKcal >= 0 ? `Còn ${remKcal.toLocaleString("vi-VN")} kcal` : `Vượt ${Math.abs(remKcal).toLocaleString("vi-VN")} kcal`;
         kcalText.style.color = remKcal >= 0 ? "var(--vg-cypress)" : "var(--vg-sienna)";
@@ -2448,7 +2573,7 @@
         const goal = document.getElementById("goalInput").value;
         sugBox.style.display = "none";
 
-        if (dayDiff >= 14 && withAvg.length >= 6) {
+        if (!isUnder18Age() && dayDiff >= 14 && withAvg.length >= 6) {
           const oldEntry = withAvg.find((e) => Math.round((lastDate - parseDateKey(e.date)) / 86400000) <= 21 && Math.round((lastDate - parseDateKey(e.date)) / 86400000) >= 13) || withAvg[0];
           const delta = latest.avg - oldEntry.avg;
           let suggestDelta = 0;
@@ -2546,6 +2671,9 @@
       }
 
       function isTodayCatQualified(todayTot) {
+        if (isUnder18Age()) {
+          return todayTot.count >= 2;
+        }
         const minKcal = currentTargetKcal * 0.9;
         const maxKcal = Math.max(currentTargetKcal * 1.05, currentTargetKcal + 100);
         const minP = currentTargetProteinG * 0.75;

@@ -367,8 +367,40 @@
           <span class="pill cobalt">Chế độ tập trung · Góc Tập Gym</span>
         </div>
 
-        <div class="section-header reveal" style="margin-bottom: 1.2rem;">
-          <h2>Tính calo &amp; Tập gym</h2>
+        <div class="section-header reveal" id="part5PageTitle" style="margin-bottom: 0.9rem;">
+          <h2>Dinh dưỡng &amp; Nhà mèo</h2>
+        </div>
+
+        <div id="part5SubtabsBar" style="margin-bottom: 0.9rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+          <div class="bep2-subtabs" role="tablist" aria-label="Chuyển mục Dinh dưỡng và Nhà mèo">
+            <button type="button" class="bep2-subtab active" id="subtabNutritionBtn" role="tab">📊 Dinh dưỡng</button>
+            <button type="button" class="bep2-subtab" id="subtabCatsBtn" role="tab">🐱 Nhà mèo (30 mèo)</button>
+          </div>
+          <span class="pill cypress" id="dailyFiberNote" style="display:none;">🌿 Chất xơ hôm nay: 0g</span>
+        </div>
+
+        <!-- PHẦN 5B: NHÀ MÈO (Hiển thị khi chọn tab Nhà mèo) -->
+        <div id="catHouseWrap" style="display:none;">
+          <div id="catCollectionHost"></div>
+          <div id="catHouseExtensions"></div>
+        </div>
+
+        <!-- PHẦN 5A: TRA CỨU DINH DƯỠNG TỪNG MÓN THEO KHẨU PHẦN -->
+        <div class="glass-surface bep2-card reveal" id="dishNutritionExplorer">
+          <h3 class="bep2-card-title">
+            <span>🥗 Thông tin dinh dưỡng từng món (thay đổi theo khẩu phần)</span>
+          </h3>
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
+            <select id="nutrDishSelect" aria-label="Chọn món ăn để xem dinh dưỡng" style="flex:1;min-width:220px;padding:0.54rem 0.78rem;border-radius:12px;border:1px solid rgba(45,83,138,0.22);background:rgba(255,253,248,0.92);font-family:inherit;font-size:0.86rem;"></select>
+            <div class="bep2-chips" id="nutrPortionChips" style="margin:0;">
+              <button type="button" class="chip-btn" data-nmult="0.5">0.5x</button>
+              <button type="button" class="chip-btn active" data-nmult="1">1x</button>
+              <button type="button" class="chip-btn" data-nmult="1.5">1.5x</button>
+              <button type="button" class="chip-btn" data-nmult="2">2x</button>
+              <button type="button" class="chip-btn" data-nmult="4">4x</button>
+            </div>
+          </div>
+          <div id="nutrDishStats"></div>
         </div>
 
         <!-- BƯỚC 1: CÒN THIẾU BAO NHIÊU (CALO & ĐẠM + GỢI Ý BÙ ĐẠM) -->
@@ -430,7 +462,7 @@
               <div class="form-row-2">
                 <div class="field">
                   <label for="ageInput">Tuổi</label>
-                  <input type="number" id="ageInput" min="15" max="80" value="28" required />
+                  <input type="number" id="ageInput" min="6" max="80" value="28" required />
                 </div>
                 <div class="field">
                   <label for="weightInput">Cân nặng (kg)</label>
@@ -486,6 +518,9 @@
 
           <div class="tdee-result-card glass-surface glass-auto-sweep delay-1" id="tdeeResultCard">
             <div class="glass-content">
+              <div id="under18NutritionNotice" class="bep2-warn-banner" style="display:none;margin:0 0 0.75rem;">
+                <strong>🛡️ Bảo vệ dinh dưỡng cho người dưới 18 tuổi:</strong> Không đặt mục tiêu giảm cân, không cắt giảm calo và <strong>không dùng công thức Mifflin-St Jeor</strong> của người trưởng thành để áp mức calo. Hãy tập trung ăn đủ 3 bữa cân bằng cho sự phát triển khỏe mạnh.
+              </div>
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                 <h3>Kết quả &amp; Khẩu phần gợi ý</h3>
                 <span class="pill gold" id="tdeeGoalTag">Giảm mỡ bền vững</span>
@@ -707,7 +742,7 @@
         </div>
 
         <!-- BƯỚC 5 & 7: THEO DÕI CÂN NẶNG + BỘ SƯU TẬP MÈO -->
-        <div class="gym-extra-grid reveal">
+        <div class="gym-extra-grid reveal" id="weightAndCatGrid">
           <div class="gym-mini-card glass-surface" id="weightCard">
             <div class="glass-content">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
@@ -1249,5 +1284,6 @@
   <script src="js/bep2-planner.js"></script>
   <script src="js/bep2-shopping.js"></script>
   <script src="js/bep2-home.js"></script>
+  <script src="js/bep2-nutrition.js"></script>
 </body>
 </html>

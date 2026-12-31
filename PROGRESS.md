@@ -1,4 +1,4 @@
-- Step 0–2: DONE — Split codebase, Tủ lạnh + Đã nấu + Backup v3, Thực đơn 7 ngày (39 món lẻ + PDF).
-- Step 3: DONE — Danh sách đi chợ (gộp trùng, trừ tủ lạnh, 4 nhóm, xác nhận nhập hàng chống trùng).
-- Step 4: DONE — Trang chủ (Lưu yêu thích, Đã nấu, 4 thẻ điều hướng nhanh, menu 5 phần đồng nhất).
-- Next: Step 5 (Dinh dưỡng: chất xơ, khẩu phần từng món, chặn giảm cân <18 tuổi ở mọi nơi & bỏ Mifflin-St Jeor <18).
+- Step 0–3: DONE — Split codebase, Tủ lạnh + Đã nấu, Thực đơn 7 ngày, Danh sách đi chợ.
+- Step 4: DONE — Trang chủ (Lưu yêu thích, Đã nấu, 4 thẻ điều hướng nhanh, menu 5 phần).
+- Step 5: DONE — Dinh dưỡng (Kcal/P/C/F/Chất xơ, khẩu phần từng món, chặn giảm cân & bỏ Mifflin-St Jeor <18 tuổi ở mọi nơi).
+- Next: Step 6 (Nhà mèo: giữ trọn 30 mèo gốc, tính cách, nhiệm vụ hằng ngày, phòng mèo, trang trí, huy hiệu chống nhận trùng).

@@ -235,7 +235,14 @@
       return { ok: false, message: "File không đúng định dạng sao lưu của Bếp Nhà Mình!" };
     }
     // Khôi phục v1 (cả v2 và v3 đều có)
-    if (data.profile && typeof data.profile === "object") writeJson("bepAmUserProfile", data.profile);
+    if (data.profile && typeof data.profile === "object") {
+      const prof = { ...data.profile };
+      if (Number(prof.age) > 0 && Number(prof.age) < 18) {
+        if (prof.goal === "cut") prof.goal = "maintain";
+        prof.manualCalorieAdjust = 0;
+      }
+      writeJson("bepAmUserProfile", prof);
+    }
     if (data.foodLog && typeof data.foodLog === "object") writeJson("bepAmFoodLogByDate", data.foodLog);
     if (data.weightLog && typeof data.weightLog === "object") writeJson("bepAmWeightLog", data.weightLog);
     if (data.waterLog && typeof data.waterLog === "object") writeJson("bepAmWaterByDate", data.waterLog);
