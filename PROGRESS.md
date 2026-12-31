@@ -1,4 +1,4 @@
-- Step 0–3: DONE — Split codebase, Tủ lạnh + Đã nấu, Thực đơn 7 ngày, Danh sách đi chợ.
-- Step 4: DONE — Trang chủ (Lưu yêu thích, Đã nấu, 4 thẻ điều hướng nhanh, menu 5 phần).
-- Step 5: DONE — Dinh dưỡng (Kcal/P/C/F/Chất xơ, khẩu phần từng món, chặn giảm cân & bỏ Mifflin-St Jeor <18 tuổi ở mọi nơi).
-- Next: Step 6 (Nhà mèo: giữ trọn 30 mèo gốc, tính cách, nhiệm vụ hằng ngày, phòng mèo, trang trí, huy hiệu chống nhận trùng).
+- Step 0–4: DONE — Split codebase, Tủ lạnh + Đã nấu, Thực đơn 7 ngày, Đi chợ, Trang chủ 5 phần.
+- Step 5: DONE — Dinh dưỡng (Kcal/P/C/F/Chất xơ, khẩu phần từng món, chặn giảm cân & bỏ Mifflin-St Jeor <18t).
+- Step 6: DONE — Nhà mèo (giữ trọn 30 mèo gốc, tính cách, nhiệm vụ hằng ngày, phòng mèo, trang trí, huy hiệu chống trùng).
+- Next: Step 7 (Kiểm thử tổng thể end-to-end trên 390×844 và máy tính).

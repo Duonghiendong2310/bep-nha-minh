@@ -13,6 +13,7 @@
 - `js/bep2-shopping.js`: Phần 4 Danh sách đi chợ (gộp trùng, trừ tủ lạnh, 4 nhóm, chỉ nhập tủ lạnh khi xác nhận).
 - `js/bep2-home.js`: Phần 1 Trang chủ (Lưu yêu thích, Đã nấu, 4 thẻ điều hướng nhanh đồng bộ dữ liệu).
 - `js/bep2-nutrition.js`: Phần 5A Dinh dưỡng (tra cứu từng món theo khẩu phần, chất xơ, tab con Dinh dưỡng/Nhà mèo).
+- `js/bep2-cats.js`: Phần 5B Nhà mèo (30 mèo gốc + tính cách, nhiệm vụ hằng ngày, phòng mèo, trang trí, huy hiệu chống trùng).
 - `cats/cats.json`: Danh mục 30 mèo gốc (`id` 1..30, `name`, `file`, `type`).
 - `cats/cat-01.svg`..`cat-30.svg`, `cats/ca-kho.svg`: Ảnh SVG gốc 30 mèo và cá khô.
 - `manifest.webmanifest`: Cấu hình PWA.
