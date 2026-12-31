@@ -985,9 +985,13 @@
           </div>
 
           <div class="glass-surface bep2-card">
-            <h3 class="bep2-card-title">
-              <span>✨ Gợi ý món ăn từ nguyên liệu có sẵn</span>
-            </h3>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.55rem;">
+              <h3 class="bep2-card-title" style="margin:0;">
+                <span>✨ Gợi ý món ăn từ nguyên liệu có sẵn</span>
+              </h3>
+              <button type="button" class="bep2-mini-btn danger" id="btnClearAllSuggestions">🗑 Xóa tất cả gợi ý</button>
+            </div>
+            <div id="fridgeSuggestUndoBar" class="bep2-info-banner" style="display:none;margin-bottom:0.7rem;"></div>
             <div id="fridgeSuggestTabs" class="bep2-chips"></div>
             <div id="fridgeSuggestList" class="bep2-suggest-grid"></div>
           </div>
@@ -1023,9 +1027,9 @@
                 <input type="text" id="plannerNameInput" placeholder="Tên thực đơn (vd: Tuần 1 nhà mình)" style="padding:0.52rem 0.78rem;border-radius:12px;border:1px solid rgba(45,83,138,0.22);background:rgba(255,253,248,0.92);font-family:inherit;font-size:0.86rem;min-width:190px;" />
                 <select id="plannerPeopleSelect" aria-label="Số người ăn" style="padding:0.52rem 0.75rem;border-radius:12px;border:1px solid rgba(45,83,138,0.22);background:rgba(255,253,248,0.92);font-family:inherit;font-size:0.86rem;">
                   <option value="1">1 người</option>
-                  <option value="2">2 người</option>
+                  <option value="2" selected>2 người</option>
                   <option value="3">3 người</option>
-                  <option value="4" selected>4 người</option>
+                  <option value="4">4 người</option>
                   <option value="5">5 người</option>
                   <option value="6">6 người</option>
                   <option value="8">8 người</option>
@@ -1079,7 +1083,18 @@
 
           <div class="glass-surface bep2-card">
             <div class="bep2-planner-toolbar" style="margin-bottom:0.7rem;">
-              <button type="button" class="btn btn-gold" id="btnShopSyncPlan" style="padding:0.54rem 1rem;font-size:0.85rem;">🔄 Đồng bộ từ Thực đơn 7 ngày</button>
+              <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
+                <select id="shopPeopleSelect" aria-label="Số người ăn" style="padding:0.5rem 0.72rem;border-radius:12px;border:1px solid rgba(45,83,138,0.22);background:rgba(255,253,248,0.92);font-family:inherit;font-size:0.85rem;">
+                  <option value="1">1 người</option>
+                  <option value="2" selected>2 người</option>
+                  <option value="3">3 người</option>
+                  <option value="4">4 người</option>
+                  <option value="5">5 người</option>
+                  <option value="6">6 người</option>
+                  <option value="8">8 người</option>
+                </select>
+                <button type="button" class="btn btn-gold" id="btnShopSyncPlan" style="padding:0.54rem 1rem;font-size:0.85rem;">🔄 Đồng bộ từ Thực đơn 7 ngày</button>
+              </div>
               <button type="button" class="btn btn-cypress" id="btnConfirmImportFridge" style="padding:0.54rem 1.05rem;font-size:0.85rem;">📥 Xác nhận nhập hàng vào Tủ lạnh</button>
             </div>
             <div id="shopWarnings" class="bep2-warn-banner" style="display:none;margin-bottom:0.75rem;"></div>

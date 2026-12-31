@@ -17,19 +17,42 @@
       .replace(/"/g, "&quot;");
   }
 
+  function collectDayDishIds(dayObj, targetSet) {
+    if (!dayObj) return;
+    if (dayObj.breakfast && dayObj.breakfast.dishId) targetSet.add(dayObj.breakfast.dishId);
+    ["lunch", "dinner"].forEach((slot) => {
+      if (!dayObj[slot]) return;
+      ["mainId", "soupId", "sideId"].forEach((f) => {
+        if (dayObj[slot][f]) targetSet.add(dayObj[slot][f]);
+      });
+    });
+  }
+
   function pickNonRepeatingDish(roleType, usedCountMap, avoidIds, fridgeStockMap) {
     const pool = window.Bep2Catalog.getDishesByRole(roleType);
     if (!pool.length) return null;
-    // Tính điểm ưu tiên: ưu tiên món ít dùng nhất, tránh avoidIds, cộng nhẹ điểm nếu có nguyên liệu trong tủ lạnh
+    // Điểm thấp hơn = ưu tiên hơn:
+    // - Tránh tuyệt đối món trong cửa sổ 3 ngày (avoidIds: +40)
+    // - Ưu tiên mạnh nguyên liệu sắp hết hạn (-2.4) và đồ dư trong tủ (-1.6)
     const scored = pool.map((d) => {
       const used = usedCountMap[d.id] || 0;
-      const inAvoid = avoidIds.has(d.id) ? 10 : 0;
+      const inAvoid = avoidIds.has(d.id) ? 40 : 0;
       let fridgeBonus = 0;
       if (fridgeStockMap && d.ingredients && d.ingredients.length) {
-        const hits = d.ingredients.filter((ing) => (fridgeStockMap[ing.id]?.qty || 0) > 0).length;
-        fridgeBonus = (hits / d.ingredients.length) * 0.45;
+        let hits = 0;
+        let soonHits = 0;
+        let surplusHits = 0;
+        d.ingredients.forEach((ing) => {
+          const st = fridgeStockMap[ing.id];
+          if (st && st.qty > 0) {
+            hits++;
+            if (st.hasSoon) soonHits++;
+            if (st.hasSurplus) surplusHits++;
+          }
+        });
+        fridgeBonus = (hits / d.ingredients.length) * 0.8 + soonHits * 2.4 + surplusHits * 1.6;
       }
-      const score = used * 3 + inAvoid - fridgeBonus + Math.random() * 0.25;
+      const score = used * 3 + inAvoid - fridgeBonus + Math.random() * 0.2;
       return { dish: d, score };
     });
     scored.sort((a, b) => a.score - b.score);
@@ -38,10 +61,10 @@
     return chosen.id;
   }
 
-  function createEmptyPlan(people = 4) {
+  function createEmptyPlan(people = 2) {
     return {
       name: "Thực đơn tuần nhà mình",
-      people: Math.max(1, Math.min(10, Number(people) || 4)),
+      people: Math.max(1, Math.min(10, Number(people) || 2)),
       days: DAYS_VN.map((label, idx) => ({
         dayIdx: idx,
         label,
@@ -55,6 +78,7 @@
 
   function fillPlanUnlocked(plan) {
     const { map: stockMap } = window.Bep2Store.getAvailableStockMap();
+    const recentCooked = window.Bep2Store.getRecentCookedDishIds ? window.Bep2Store.getRecentCookedDishIds(3) : new Set();
     const used = {};
     // Đếm các món đã khóa trước để chống lặp
     plan.days.forEach((d) => {
@@ -68,14 +92,11 @@
     });
 
     plan.days.forEach((d, idx) => {
-      const prev = idx > 0 ? plan.days[idx - 1] : null;
       const avoidDay = new Set();
-      if (prev) {
-        if (prev.breakfast.dishId) avoidDay.add(prev.breakfast.dishId);
-        ["lunch", "dinner"].forEach((slot) => {
-          ["mainId", "soupId", "sideId"].forEach((f) => { if (prev[slot][f]) avoidDay.add(prev[slot][f]); });
-        });
-      }
+      // Không lặp món trong 3 ngày (so với 2 ngày trước đó + món đã nấu trong 3 ngày gần nhất cho đầu tuần)
+      if (idx > 0) collectDayDishIds(plan.days[idx - 1], avoidDay);
+      if (idx > 1) collectDayDishIds(plan.days[idx - 2], avoidDay);
+      if (idx <= 2) recentCooked.forEach((id) => avoidDay.add(id));
 
       if (!d.breakfast.locked || !d.breakfast.dishId) {
         d.breakfast.dishId = pickNonRepeatingDish("breakfast", used, avoidDay, stockMap);
@@ -102,8 +123,7 @@
   function ensureWeeklyPlan() {
     let plan = window.Bep2Store.getWeeklyPlan();
     if (!plan || !Array.isArray(plan.days) || plan.days.length !== 7) {
-      const defaultPeople = window.BepV1 ? window.BepV1.getServings() : 4;
-      plan = fillPlanUnlocked(createEmptyPlan(defaultPeople));
+      plan = fillPlanUnlocked(createEmptyPlan(2));
       window.Bep2Store.saveWeeklyPlan(plan);
     }
     if (!Array.isArray(plan.savedPlans)) plan.savedPlans = [];
@@ -209,6 +229,13 @@
     });
 
     const avoid = new Set();
+    for (let offset = -2; offset <= 2; offset++) {
+      const nb = plan.days[dayIdx + offset];
+      if (nb && offset !== 0) collectDayDishIds(nb, avoid);
+    }
+    if (dayIdx <= 2 && window.Bep2Store.getRecentCookedDishIds) {
+      window.Bep2Store.getRecentCookedDishIds(3).forEach((id) => avoid.add(id));
+    }
     if (slotName === "breakfast") {
       if (day.breakfast.locked) {
         if (window.BepV1) window.BepV1.showToast("Món sáng đang khóa — hãy mở khóa trước khi đổi.");
@@ -496,6 +523,7 @@
                 dedupeKey: `${window.Bep2Store.todayIso()}:plan:d${dayIdx}:${slot}`,
                 label: `${dObj.label} — Bữa ${slotLabel}`,
                 servings: plan.people,
+                dishIds: getSlotDishes(dObj, slot).map((d) => d.id),
                 ingredients: getSlotIngredients(dObj, slot)
               });
             }

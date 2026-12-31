@@ -4,11 +4,13 @@
   /* ============================================================
      PHẦN 2: TỦ LẠNH NHÀ MÌNH + NÚT "ĐÃ NẤU" (TRỪ KHO AN TOÀN, CHỐNG TRỪ TRÙNG)
   ============================================================ */
-  const UNITS_UI = ["g", "kg", "ml", "l", "quả", "bìa", "bó", "gói", "củ", "hộp", "lát", "chai", "phần", "khúc", "con", "vỉ", "chục"];
+  const UNITS_UI = ["g", "kg", "ml", "l", "quả", "bìa", "miếng", "bó", "gói", "củ", "hộp", "lát", "chai", "phần", "khúc", "con", "vỉ", "chục"];
 
   let activeCatFilter = "all";
   let activeSuggestTab = "enough"; // enough | missing-few | need-buy
   let editingId = null;
+  let undoClearTimer = null;
+  let undoClearCount = 0;
 
   function esc(str) {
     return String(str || "")
@@ -37,11 +39,13 @@
     window.BepV1.openRecipeModal(pseudoMeal, dish);
   }
 
-  function evaluateDishAgainstFridge(dish, stockMap, servings = 1) {
+  function evaluateDishAgainstFridge(dish, stockMap, servings = 2) {
     const cat = window.Bep2Catalog;
     const missing = [];
     const matched = [];
     const unitWarnings = [];
+    let soonMatches = 0;
+    let surplusMatches = 0;
     (dish.ingredients || []).forEach((req) => {
       const ing = cat.INGREDIENT_BY_ID[req.id];
       const reqConv = cat.convertToCanonical(req.id, req.qty * servings, req.unit);
@@ -52,6 +56,10 @@
       }
       const stock = stockMap[req.id];
       const haveQty = stock ? stock.qty : 0;
+      if (haveQty > 0) {
+        if (stock.hasSoon) soonMatches++;
+        if (stock.hasSurplus) surplusMatches++;
+      }
       if (haveQty + 0.001 >= reqConv.qty) {
         matched.push({ id: req.id, name: ing ? ing.name : req.id, needQty: reqConv.qty, haveQty, unit: reqConv.canonicalUnit });
       } else {
@@ -63,19 +71,35 @@
     let group = "need-buy";
     if (missing.length === 0 && total > 0) group = "enough";
     else if (missing.length <= 2) group = "missing-few";
-    return { dish, total, matched, missing, unitWarnings, group };
+    return { dish, total, matched, missing, unitWarnings, group, soonMatches, surplusMatches };
   }
 
-  function getFridgeSuggestions(servings = 1) {
+  function getFridgeSuggestions(servings = 2) {
     const cat = window.Bep2Catalog;
+    // getAvailableStockMap() đã loại toàn bộ đồ quá hạn
     const { map: stockMap, warnings: fridgeWarnings } = window.Bep2Store.getAvailableStockMap();
-    const evaluated = cat.DISH_CATALOG.map((d) => evaluateDishAgainstFridge(d, stockMap, servings));
-    // Ưu tiên nhóm ít thiếu nhất, rồi món dùng nguyên liệu sắp hết hạn
-    evaluated.sort((a, b) => a.missing.length - b.missing.length || b.matched.length - a.matched.length);
+    const recentIds = window.Bep2Store.getRecentCookedDishIds ? window.Bep2Store.getRecentCookedDishIds(3) : new Set();
+    let skippedRecentCount = 0;
+    const eligible = cat.DISH_CATALOG.filter((d) => {
+      if (recentIds.has(d.id)) {
+        skippedRecentCount++;
+        return false;
+      }
+      return true;
+    });
+    const evaluated = eligible.map((d) => evaluateDishAgainstFridge(d, stockMap, servings));
+    // Ưu tiên: ít thiếu nhất -> dùng đồ sắp hết hạn -> dùng đồ dư -> khớp nhiều nguyên liệu trong tủ
+    evaluated.sort((a, b) =>
+      a.missing.length - b.missing.length ||
+      b.soonMatches - a.soonMatches ||
+      b.surplusMatches - a.surplusMatches ||
+      b.matched.length - a.matched.length
+    );
     return {
       enough: evaluated.filter((x) => x.group === "enough"),
       missingFew: evaluated.filter((x) => x.group === "missing-few"),
       needBuy: evaluated.filter((x) => x.group === "need-buy"),
+      skippedRecentCount,
       fridgeWarnings,
       stockMap
     };
@@ -246,8 +270,9 @@
     }
 
     // Cảnh báo đơn vị không quy đổi được
-    const servings = window.BepV1 ? window.BepV1.getServings() : 2;
-    const { enough, missingFew, needBuy, fridgeWarnings } = getFridgeSuggestions(servings);
+    const planObj = window.Bep2Store.getWeeklyPlan();
+    const servings = planObj && planObj.people ? Number(planObj.people) : 2;
+    const { enough, missingFew, needBuy, skippedRecentCount, fridgeWarnings } = getFridgeSuggestions(servings);
 
     const warnWrap = document.getElementById("fridgeUnitWarnings");
     if (warnWrap) {
@@ -260,17 +285,94 @@
       }
     }
 
-    // Tabs gợi ý 3 nhóm
+    // Trạng thái Xóa tất cả gợi ý (không đụng tủ lạnh, nhật ký, món đã lưu; giữ qua reload)
+    const suggestState = window.Bep2Store.getSuggestState ? window.Bep2Store.getSuggestState() : { cleared: false };
+    const totalSuggested = enough.length + missingFew.length + needBuy.length;
+
+    const clearBtn = document.getElementById("btnClearAllSuggestions");
+    if (clearBtn) {
+      clearBtn.style.display = (!suggestState.cleared && totalSuggested > 0) ? "inline-flex" : "none";
+      clearBtn.onclick = () => {
+        if (undoClearTimer) clearTimeout(undoClearTimer);
+        undoClearCount = totalSuggested;
+        undoClearTimer = setTimeout(() => {
+          undoClearTimer = null;
+          undoClearCount = 0;
+          const bar = document.getElementById("fridgeSuggestUndoBar");
+          if (bar) bar.style.display = "none";
+        }, 5000);
+        window.Bep2Store.saveSuggestState({
+          cleared: true,
+          clearedCount: totalSuggested,
+          clearedAt: Date.now()
+        });
+      };
+    }
+
+    const undoBar = document.getElementById("fridgeSuggestUndoBar");
+    if (undoBar) {
+      if (undoClearTimer && suggestState.cleared) {
+        undoBar.style.display = "flex";
+        undoBar.style.alignItems = "center";
+        undoBar.style.justifyContent = "space-between";
+        undoBar.style.flexWrap = "wrap";
+        undoBar.style.gap = "0.5rem";
+        undoBar.innerHTML = `
+          <span>Đã xóa <strong>${undoClearCount}</strong> món · <button type="button" class="bep2-mini-btn cypress" id="btnUndoClearSuggestions" style="margin-left:0.25rem;">Hoàn tác</button></span>
+        `;
+        const undoBtn = document.getElementById("btnUndoClearSuggestions");
+        if (undoBtn) {
+          undoBtn.onclick = () => {
+            if (undoClearTimer) clearTimeout(undoClearTimer);
+            undoClearTimer = null;
+            undoClearCount = 0;
+            window.Bep2Store.saveSuggestState({ cleared: false, clearedCount: 0, clearedAt: null });
+          };
+        }
+      } else {
+        undoBar.style.display = "none";
+        undoBar.innerHTML = "";
+      }
+    }
+
     const tabWrap = document.getElementById("fridgeSuggestTabs");
+    const suggestWrap = document.getElementById("fridgeSuggestList");
+
+    if (suggestState.cleared) {
+      if (tabWrap) tabWrap.innerHTML = "";
+      if (suggestWrap) {
+        suggestWrap.innerHTML = `
+          <div class="bep2-info-banner" style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;">
+            <span>Đã xóa toàn bộ danh sách gợi ý (Tủ lạnh, nhật ký và món đã lưu vẫn giữ nguyên).</span>
+            <button type="button" class="btn btn-primary" id="btnRestoreSuggestions" style="padding:0.46rem 0.95rem;font-size:0.84rem;">✨ Gợi ý lại</button>
+          </div>
+        `;
+        const restoreBtn = document.getElementById("btnRestoreSuggestions");
+        if (restoreBtn) {
+          restoreBtn.onclick = () => {
+            if (undoClearTimer) clearTimeout(undoClearTimer);
+            undoClearTimer = null;
+            undoClearCount = 0;
+            window.Bep2Store.saveSuggestState({ cleared: false, clearedCount: 0, clearedAt: null });
+          };
+        }
+      }
+      return;
+    }
+
+    // Tabs gợi ý 3 nhóm
     if (tabWrap) {
       const tabs = [
         ["enough", `✅ Đủ nguyên liệu (${enough.length})`],
         ["missing-few", `🟡 Thiếu ít 1–2 món (${missingFew.length})`],
         ["need-buy", `🛒 Cần mua thêm (${needBuy.length})`]
       ];
+      const recentHint = skippedRecentCount > 0
+        ? `<span style="font-size:0.75rem;color:var(--ink-secondary);margin-left:auto;">Đã ẩn ${skippedRecentCount} món vừa nấu trong 3 ngày</span>`
+        : "";
       tabWrap.innerHTML = tabs
         .map(([k, lbl]) => `<button type="button" class="chip-btn ${activeSuggestTab === k ? "active" : ""}" data-stab="${k}">${lbl}</button>`)
-        .join("");
+        .join("") + recentHint;
       tabWrap.querySelectorAll("button").forEach((b) => {
         b.addEventListener("click", () => {
           activeSuggestTab = b.dataset.stab;
@@ -279,7 +381,6 @@
       });
     }
 
-    const suggestWrap = document.getElementById("fridgeSuggestList");
     const activeList = activeSuggestTab === "enough" ? enough : activeSuggestTab === "missing-few" ? missingFew : needBuy;
     if (suggestWrap) {
       if (!activeList.length) {
@@ -292,6 +393,10 @@
             : item.group === "missing-few"
               ? `<span class="bep2-badge soon">Thiếu ${item.missing.length} nguyên liệu</span>`
               : `<span class="bep2-badge expired">Thiếu ${item.missing.length} nguyên liệu</span>`;
+          const priorityTags = [
+            item.soonMatches > 0 ? `<span class="bep2-badge soon">⏰ Dùng đồ sắp hết hạn</span>` : "",
+            item.surplusMatches > 0 ? `<span class="bep2-badge fresh">♻️ Dùng đồ dư</span>` : ""
+          ].filter(Boolean).join(" ");
           const missingHtml = item.missing.length
             ? `<div class="bep2-missing-list"><strong>Còn thiếu (${servings} người):</strong> ${item.missing.map((m) => `${esc(m.name)} (${esc(cat.formatCanonicalQty(m.needQty, m.unit))})`).join(", ")}</div>`
             : `<div class="bep2-missing-list" style="background:var(--vg-olive-soft);color:var(--vg-cypress);">✓ Đủ toàn bộ nguyên liệu cho ${servings} người ăn — nấu ngay được!</div>`;
@@ -304,6 +409,7 @@
               </div>
               <div class="bep2-fridge-meta">
                 <span>${esc(d.role || "")}</span> · <span>⏱ ${esc(d.prepTime)}</span> · <span>${d.kcal} kcal</span> · <span>${d.protein}g đạm</span>
+                ${priorityTags ? `<div style="width:100%;display:flex;gap:0.3rem;flex-wrap:wrap;margin-top:0.2rem;">${priorityTags}</div>` : ""}
               </div>
               ${missingHtml}
               <div class="bep2-item-actions">
@@ -324,6 +430,7 @@
             } else if (btn.dataset.sact === "cook") {
               openCookModal({
                 dedupeKey: `${window.Bep2Store.todayIso()}:dish:${dish.id}`,
+                dishId: dish.id,
                 label: dish.name,
                 servings,
                 ingredients: dish.ingredients || []
@@ -354,7 +461,7 @@
     pendingCookContext = null;
   }
 
-  function openCookModal({ dedupeKey, label, servings = 2, ingredients = [] }) {
+  function openCookModal({ dedupeKey, dishId = null, dishIds = null, label, servings = 2, ingredients = [] }) {
     const bd = document.getElementById("cookConfirmBackdrop");
     if (!bd || !window.Bep2Store || !window.Bep2Catalog) return;
 
@@ -429,7 +536,7 @@
       </div>
     `).join("");
 
-    pendingCookContext = { dedupeKey, label, servings, rows };
+    pendingCookContext = { dedupeKey, dishId, dishIds, label, servings, rows };
     confirmBtn.disabled = false;
     confirmBtn.textContent = "✓ Xác nhận đã nấu & Trừ tủ lạnh";
     bd.classList.add("open");
@@ -438,7 +545,7 @@
 
   function executeCookDeduction() {
     if (!pendingCookContext) return;
-    const { dedupeKey, label, servings, rows } = pendingCookContext;
+    const { dedupeKey, dishId, dishIds, label, servings, rows } = pendingCookContext;
     if (window.Bep2Store.hasCooked(dedupeKey)) {
       if (window.BepV1) window.BepV1.showToast("Món này đã được trừ kho trước đó — không trừ trùng!");
       closeCookModal();
@@ -480,6 +587,7 @@
         // Chuyển ngược về đơn vị của item (nếu factorUsed có)
         const factor = conv.factorUsed || 1;
         it.qty = Math.round((newCanonical / factor) * 100) / 100;
+        if (it.qty > 0.001) it.isSurplus = true; // Đồ còn dư sau khi nấu -> ưu tiên gợi ý dùng nốt
         it.updatedAt = new Date().toISOString();
         remain = Math.max(0, Math.round((remain - take) * 1000) / 1000);
       });
@@ -489,6 +597,8 @@
     window.Bep2Store.saveFridge(cleaned);
     window.Bep2Store.addCookLog({
       key: dedupeKey,
+      dishId: dishId || null,
+      dishIds: Array.isArray(dishIds) ? dishIds : (dishId ? [dishId] : []),
       label,
       dateKey: window.Bep2Store.todayIso(),
       servings,
@@ -597,6 +707,8 @@
 
     window.Bep2Bus.on("fridge:changed", renderFridgeView);
     window.Bep2Bus.on("cooked:confirmed", renderFridgeView);
+    window.Bep2Bus.on("suggest:changed", renderFridgeView);
+    window.Bep2Bus.on("plan:changed", renderFridgeView);
     window.Bep2Bus.on("view:changed", (v) => { if (v === "fridge") renderFridgeView(); });
 
     updateFormUnitHint();

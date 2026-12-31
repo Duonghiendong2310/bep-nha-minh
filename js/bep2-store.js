@@ -11,7 +11,9 @@
     WEEKLY_PLAN: "bepAmWeeklyPlan",
     SHOPPING: "bepAmShoppingList",
     FAVORITES: "bepAmFavoriteDishes",
-    CAT_HOUSE: "bepAmCatHouse"
+    CAT_HOUSE: "bepAmCatHouse",
+    ING_RULES: "bepAmIngRules",
+    SUGGEST_STATE: "bepAmSuggestState"
   };
 
   function readJson(key, fallback) {
@@ -58,6 +60,14 @@
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   }
 
+  function addDaysIso(days, baseIso) {
+    const base = String(baseIso || todayIso()).split("-").map(Number);
+    const utc = Date.UTC(base[0], (base[1] || 1) - 1, (base[2] || 1) + Number(days || 0));
+    const d = new Date(utc);
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`;
+  }
+
   function daysUntilExpiry(expiryDate) {
     if (!expiryDate) return null;
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(expiryDate).trim());
@@ -82,6 +92,7 @@
     KEYS: V2_KEYS,
     uid,
     todayIso,
+    addDaysIso,
     daysUntilExpiry,
     getExpiryStatus,
     readJson,
@@ -110,6 +121,51 @@
       writeJson(V2_KEYS.COOK_LOGS, list.slice(0, 200));
       Bus.emit("cooked:confirmed", entry);
       return true;
+    },
+    // Trả về Set các dishId đã nấu trong N ngày gần nhất (mặc định 3 ngày: hôm nay, hôm qua, hôm kia)
+    getRecentCookedDishIds(days = 3) {
+      const logs = this.getCookLogs();
+      const cutoff = addDaysIso(-(Math.max(1, Number(days) || 3) - 1));
+      const set = new Set();
+      logs.forEach((entry) => {
+        const dk = String(entry.dateKey || "").slice(0, 10);
+        if (dk && dk < cutoff) return;
+        if (Array.isArray(entry.dishIds)) {
+          entry.dishIds.forEach((id) => { if (id) set.add(id); });
+        }
+        if (entry.dishId) set.add(entry.dishId);
+        // Khôi phục từ key dạng YYYY-MM-DD:dish:<dishId>
+        const m = /:dish:([a-z0-9_-]+)$/i.exec(String(entry.key || ""));
+        if (m) set.add(m[1]);
+      });
+      return set;
+    },
+
+    getIngredientRules() {
+      const obj = readJson(V2_KEYS.ING_RULES, {});
+      return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+    },
+    saveIngredientRule(ingId, rule) {
+      if (!ingId) return;
+      const all = this.getIngredientRules();
+      if (rule == null) {
+        delete all[ingId];
+      } else {
+        all[ingId] = { ...rule };
+      }
+      writeJson(V2_KEYS.ING_RULES, all);
+      Bus.emit("rules:changed", { ingId, rule });
+    },
+
+    getSuggestState() {
+      const def = { cleared: false, clearedCount: 0, clearedAt: null };
+      const data = readJson(V2_KEYS.SUGGEST_STATE, def);
+      return Object.assign(def, data && typeof data === "object" ? data : {});
+    },
+    saveSuggestState(state) {
+      const next = Object.assign({ cleared: false, clearedCount: 0, clearedAt: null }, state || {});
+      writeJson(V2_KEYS.SUGGEST_STATE, next);
+      Bus.emit("suggest:changed", next);
     },
 
     getWeeklyPlan() {
@@ -171,14 +227,15 @@
       Bus.emit("cats:changed", data);
     },
 
-    // Helper: Tính tồn kho tủ lạnh khả dụng (loại trừ món đã hết hạn) theo canonicalId
+    // Helper: Tính tồn kho tủ lạnh khả dụng (LOẠI TRỪ hoàn toàn món đã quá hạn) theo canonicalId
+    // Đồng thời đánh dấu đồ sắp hết hạn (hasSoon) và đồ dư trong tủ (hasSurplus).
     getAvailableStockMap() {
       const map = {};
       const warnings = [];
       const fridge = this.getFridge();
       fridge.forEach((item) => {
         const exp = getExpiryStatus(item.expiryDate);
-        if (exp.expired) return;
+        if (exp.expired) return; // Loại đồ quá hạn
         const cat = window.Bep2Catalog;
         const ingId = item.ingredientId || (cat && cat.findIngredientByName(item.name)?.id) || null;
         if (!ingId) return;
@@ -188,10 +245,17 @@
           return;
         }
         if (!map[ingId]) {
-          map[ingId] = { qty: 0, unit: conv.canonicalUnit, items: [] };
+          map[ingId] = { qty: 0, unit: conv.canonicalUnit, items: [], hasSoon: false, hasSurplus: false, minDays: null };
         }
         map[ingId].qty = Math.round((map[ingId].qty + conv.qty) * 1000) / 1000;
         map[ingId].items.push(item);
+        if (exp.soon) map[ingId].hasSoon = true;
+        if (item.isSurplus || conv.qty > 0) {
+          if (item.isSurplus) map[ingId].hasSurplus = true;
+        }
+        if (exp.days !== null && (map[ingId].minDays === null || exp.days < map[ingId].minDays)) {
+          map[ingId].minDays = exp.days;
+        }
       });
       return { map, warnings };
     }
@@ -225,7 +289,8 @@
         weeklyPlan: Store.getWeeklyPlan(),
         shopping: Store.getShopping(),
         favorites: Store.getFavorites(),
-        catHouse: Store.getCatHouse()
+        catHouse: Store.getCatHouse(),
+        ingRules: Store.getIngredientRules()
       }
     };
   }
@@ -269,6 +334,7 @@
       if (data.v2.shopping) writeJson(V2_KEYS.SHOPPING, data.v2.shopping);
       if (Array.isArray(data.v2.favorites)) writeJson(V2_KEYS.FAVORITES, data.v2.favorites);
       if (data.v2.catHouse) writeJson(V2_KEYS.CAT_HOUSE, data.v2.catHouse);
+      if (data.v2.ingRules && typeof data.v2.ingRules === "object") writeJson(V2_KEYS.ING_RULES, data.v2.ingRules);
     }
     Bus.emit("backup:restored", data);
     return { ok: true, version: data.version || 2 };

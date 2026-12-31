@@ -25,8 +25,8 @@
     { id: "tom-kho", name: "Tôm khô", category: "do-kho", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "gói": 50 }, pricePerUnit: 650, aliases: ["tom kho"] },
     { id: "trung-ga", name: "Trứng gà ta", category: "thit-ca", canonicalUnit: "quả", unitFactors: { "quả": 1, "chục": 10, "vỉ": 10 }, pricePerUnit: 4000, aliases: ["trung ga", "trung"] },
     { id: "trung-cut", name: "Trứng cút", category: "thit-ca", canonicalUnit: "quả", unitFactors: { "quả": 1, "chục": 10, "vỉ": 30 }, pricePerUnit: 1000, aliases: ["trung cut"] },
-    { id: "dau-phu", name: "Đậu phụ trắng", category: "thit-ca", canonicalUnit: "bìa", unitFactors: { "bìa": 1, g: 0.01, kg: 10 }, pricePerUnit: 4000, aliases: ["dau phu", "dau hu", "dau phu trang"] },
-    { id: "dau-phu-non", name: "Đậu phụ non", category: "thit-ca", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "hộp": 300, "bìa": 150 }, pricePerUnit: 60, aliases: ["dau phu non", "tau hu non"] },
+    { id: "dau-phu", name: "Đậu phụ trắng", category: "thit-ca", canonicalUnit: "bìa", unitFactors: { "bìa": 1, "miếng": 1, g: 0.01, kg: 10 }, pricePerUnit: 4000, aliases: ["dau phu", "dau hu", "dau phu trang"] },
+    { id: "dau-phu-non", name: "Đậu phụ non", category: "thit-ca", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "hộp": 300, "bìa": 150, "miếng": 150 }, pricePerUnit: 60, aliases: ["dau phu non", "tau hu non"] },
     { id: "gio-song", name: "Giò sống / Mọc tươi", category: "thit-ca", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "gói": 200 }, pricePerUnit: 160, aliases: ["gio song", "moc", "cha lua", "gio lua"] },
 
     // Rau củ & Trái cây
@@ -35,15 +35,15 @@
     { id: "rau-muong", name: "Rau muống", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "bó": 300 }, pricePerUnit: 14, aliases: ["rau muong"] },
     { id: "dua-chuot", name: "Dưa chuột / Dưa leo", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "quả": 120 }, pricePerUnit: 30, aliases: ["dua chuot", "dua leo"] },
     { id: "dua-thom", name: "Dứa (thơm)", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "quả": 500 }, pricePerUnit: 40, aliases: ["dua", "thom", "dua got san"] },
-    { id: "bi-do", name: "Bí đỏ", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000 }, pricePerUnit: 24, aliases: ["bi do", "bi ngo"] },
+    { id: "bi-do", name: "Bí đỏ", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "quả": 500, "miếng": 300 }, pricePerUnit: 24, aliases: ["bi do", "bi ngo"] },
     { id: "cai-chip", name: "Rau cải chíp", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "bó": 250 }, pricePerUnit: 32, aliases: ["cai chip", "cai thia"] },
-    { id: "cai-thao", name: "Cải thảo", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "bắp": 700 }, pricePerUnit: 28, aliases: ["cai thao"] },
+    { id: "cai-thao", name: "Cải thảo", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "bắp": 700, "bó": 700 }, pricePerUnit: 28, aliases: ["cai thao"] },
     { id: "muop-huong", name: "Mướp hương", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "quả": 200 }, pricePerUnit: 25, aliases: ["muop", "muop huong"] },
     { id: "mong-toi", name: "Rau mồng tơi", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "bó": 200 }, pricePerUnit: 25, aliases: ["mong toi", "rau mong toi"] },
-    { id: "hoa-thien-ly", name: "Hoa thiên lý", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000 }, pricePerUnit: 125, aliases: ["hoa thien ly", "thien ly"] },
-    { id: "dau-bap", name: "Đậu bắp", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000 }, pricePerUnit: 35, aliases: ["dau bap"] },
+    { id: "hoa-thien-ly", name: "Hoa thiên lý", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "bó": 200 }, pricePerUnit: 125, aliases: ["hoa thien ly", "thien ly"] },
+    { id: "dau-bap", name: "Đậu bắp", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "bó": 200, "gói": 200 }, pricePerUnit: 35, aliases: ["dau bap"] },
     { id: "gia-do", name: "Giá đỗ", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "gói": 200 }, pricePerUnit: 25, aliases: ["gia do"] },
-    { id: "dau-rong", name: "Đậu rồng", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000 }, pricePerUnit: 45, aliases: ["dau rong"] },
+    { id: "dau-rong", name: "Đậu rồng", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "bó": 200, "gói": 200 }, pricePerUnit: 45, aliases: ["dau rong"] },
     { id: "rau-song", name: "Rau sống & xà lách", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "bó": 200 }, pricePerUnit: 35, aliases: ["rau song", "xa lach", "rau thom"] },
     { id: "nam-kim-cham", name: "Nấm kim châm", category: "rau-cu", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "gói": 150 }, pricePerUnit: 115, aliases: ["nam kim cham"] },
     { id: "nam-huong", name: "Nấm hương", category: "do-kho", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "gói": 50 }, pricePerUnit: 300, aliases: ["nam huong", "nam dong co"] },
@@ -55,7 +55,7 @@
     { id: "sau-chanh", name: "Sấu / Chanh tươi", category: "rau-cu", canonicalUnit: "quả", unitFactors: { "quả": 1, g: 0.03 }, pricePerUnit: 1500, aliases: ["sau", "chanh", "me chin"] },
 
     // Đồ khô & Tinh bột & Sữa
-    { id: "gao", name: "Gạo ST25 / gạo lứt", category: "do-kho", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "chén": 75 }, pricePerUnit: 32, aliases: ["gao", "gao st25", "gao lut", "com"] },
+    { id: "gao", name: "Gạo ST25 / gạo lứt", category: "do-kho", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "gói": 1000, "chén": 75 }, pricePerUnit: 32, aliases: ["gao", "gao st25", "gao lut", "com"] },
     { id: "yen-mach", name: "Yến mạch cán dẹt", category: "do-kho", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "gói": 500 }, pricePerUnit: 95, aliases: ["yen mach"] },
     { id: "banh-mi-den", name: "Bánh mì nguyên cám / lát", category: "do-kho", canonicalUnit: "lát", unitFactors: { "lát": 1, "gói": 10, "ổ": 4 }, pricePerUnit: 4000, aliases: ["banh mi", "banh mi den", "banh mi nguyen cam"] },
     { id: "banh-trang", name: "Bánh tráng & bún tươi", category: "do-kho", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "gói": 200 }, pricePerUnit: 55, aliases: ["banh trang", "bun tuoi", "bun"] },
@@ -67,7 +67,7 @@
     { id: "nuoc-dua", name: "Nước dừa tươi", category: "do-kho", canonicalUnit: "ml", unitFactors: { ml: 1, l: 1000, "quả": 300, "hộp": 330 }, pricePerUnit: 45, aliases: ["nuoc dua"] },
 
     // Gia vị
-    { id: "gung-toi-hanh", name: "Gừng, tỏi, hành tím, sả", category: "gia-vi", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "củ": 30, "phần": 20 }, pricePerUnit: 80, aliases: ["gung", "toi", "hanh tim", "sa", "ot", "la chanh", "gia vi tuoi"] },
+    { id: "gung-toi-hanh", name: "Gừng, tỏi, hành tím, sả", category: "gia-vi", canonicalUnit: "g", unitFactors: { g: 1, kg: 1000, "gói": 100, "củ": 30, "phần": 20 }, pricePerUnit: 80, aliases: ["gung", "toi", "hanh tim", "sa", "ot", "la chanh", "gia vi tuoi"] },
     { id: "nuoc-mam", name: "Nước mắm ngon", category: "gia-vi", canonicalUnit: "ml", unitFactors: { ml: 1, l: 1000, "chai": 500, "thìa": 15 }, pricePerUnit: 65, aliases: ["nuoc mam", "mam"] },
     { id: "nuoc-tuong", name: "Nước tương (xì dầu)", category: "gia-vi", canonicalUnit: "ml", unitFactors: { ml: 1, l: 1000, "chai": 500, "thìa": 15 }, pricePerUnit: 50, aliases: ["nuoc tuong", "xi dau"] },
     { id: "dau-an", name: "Dầu ăn / Mật ong / Gia vị cơ bản", category: "gia-vi", canonicalUnit: "ml", unitFactors: { ml: 1, l: 1000, "chai": 1000, "thìa": 15 }, pricePerUnit: 55, aliases: ["dau an", "mat ong", "duong", "muoi", "tieu"] }
@@ -223,6 +223,189 @@
     }
     const rounded = Math.round(n * 10) / 10;
     return `${String(rounded).replace(/\.0$/, "")} ${unit}`;
+  }
+
+  /* ============================================================
+     QUY TẮC ĐI CHỢ SÁT THỰC TẾ (ĐƠN VỊ BÁN, MIN, BƯỚC, GIÁ, HẠN)
+     - Thịt/tôm/cá khúc: từ 300g, bước +100g (giá theo kg)
+     - Cá con: theo con (min 1, +1)
+     - Rau: theo bó; Củ quả: theo quả/củ
+     - Trứng: vỉ 6 hoặc vỉ 10 (mặc định vỉ 10, sửa được)
+     - Đậu phụ: theo miếng; Gia vị & gạo: theo gói/chai
+  ============================================================ */
+  const DEFAULT_BUY_RULE_OVERRIDES = {
+    "uc-ga":        { sellUnit: "g",     minBuy: 300, step: 100, packSize: 1,    price: 95000,  shelfDays: 3 },
+    "thit-nac-vai": { sellUnit: "g",     minBuy: 300, step: 100, packSize: 1,    price: 145000, shelfDays: 3 },
+    "thit-than-heo":{ sellUnit: "g",     minBuy: 300, step: 100, packSize: 1,    price: 150000, shelfDays: 3 },
+    "thit-bo":      { sellUnit: "g",     minBuy: 300, step: 100, packSize: 1,    price: 400000, shelfDays: 3 },
+    "ca-loc":       { sellUnit: "g",     minBuy: 300, step: 100, packSize: 1,    price: 96000,  shelfDays: 2 },
+    "tom-the":      { sellUnit: "g",     minBuy: 300, step: 100, packSize: 1,    price: 210000, shelfDays: 2 },
+    "gio-song":     { sellUnit: "g",     minBuy: 300, step: 100, packSize: 1,    price: 160000, shelfDays: 4 },
+    "trung-ga":     { sellUnit: "vỉ",    minBuy: 1,   step: 1,   packSize: 10,   price: 40000,  shelfDays: 14 },
+    "trung-cut":    { sellUnit: "vỉ",    minBuy: 1,   step: 1,   packSize: 10,   price: 10000,  shelfDays: 14 },
+    "dau-phu":      { sellUnit: "miếng", minBuy: 1,   step: 1,   packSize: 1,    price: 4000,   shelfDays: 3 },
+    "dau-phu-non":  { sellUnit: "miếng", minBuy: 1,   step: 1,   packSize: 150,  price: 9000,   shelfDays: 4 },
+    "ca-chua":      { sellUnit: "quả",   minBuy: 1,   step: 1,   packSize: 110,  price: 3000,   shelfDays: 5 },
+    "rau-ngot":     { sellUnit: "bó",    minBuy: 1,   step: 1,   packSize: 200,  price: 9000,   shelfDays: 3 },
+    "rau-muong":    { sellUnit: "bó",    minBuy: 1,   step: 1,   packSize: 300,  price: 5000,   shelfDays: 3 },
+    "dua-chuot":    { sellUnit: "quả",   minBuy: 1,   step: 1,   packSize: 120,  price: 4000,   shelfDays: 5 },
+    "dua-thom":     { sellUnit: "quả",   minBuy: 1,   step: 1,   packSize: 500,  price: 20000,  shelfDays: 5 },
+    "bi-do":        { sellUnit: "quả",   minBuy: 1,   step: 1,   packSize: 500,  price: 12000,  shelfDays: 10 },
+    "cai-chip":     { sellUnit: "bó",    minBuy: 1,   step: 1,   packSize: 250,  price: 8000,   shelfDays: 3 },
+    "cai-thao":     { sellUnit: "bó",    minBuy: 1,   step: 1,   packSize: 700,  price: 20000,  shelfDays: 5 },
+    "muop-huong":   { sellUnit: "quả",   minBuy: 1,   step: 1,   packSize: 200,  price: 5000,   shelfDays: 4 },
+    "mong-toi":     { sellUnit: "bó",    minBuy: 1,   step: 1,   packSize: 200,  price: 5000,   shelfDays: 3 },
+    "hoa-thien-ly": { sellUnit: "bó",    minBuy: 1,   step: 1,   packSize: 200,  price: 25000,  shelfDays: 3 },
+    "dau-bap":      { sellUnit: "bó",    minBuy: 1,   step: 1,   packSize: 200,  price: 7000,   shelfDays: 4 },
+    "gia-do":       { sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 200,  price: 5000,   shelfDays: 2 },
+    "dau-rong":     { sellUnit: "bó",    minBuy: 1,   step: 1,   packSize: 200,  price: 9000,   shelfDays: 4 },
+    "rau-song":     { sellUnit: "bó",    minBuy: 1,   step: 1,   packSize: 200,  price: 7000,   shelfDays: 3 },
+    "nam-kim-cham": { sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 150,  price: 17000,  shelfDays: 5 },
+    "nam-huong":    { sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 50,   price: 15000,  shelfDays: 120 },
+    "kim-chi":      { sellUnit: "hộp",   minBuy: 1,   step: 1,   packSize: 500,  price: 35000,  shelfDays: 14 },
+    "dua-cai-chua": { sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 300,  price: 12000,  shelfDays: 10 },
+    "khoai-lang":   { sellUnit: "củ",    minBuy: 1,   step: 1,   packSize: 130,  price: 4000,   shelfDays: 14 },
+    "chuoi":        { sellUnit: "quả",   minBuy: 1,   step: 1,   packSize: 1,    price: 3000,   shelfDays: 4 },
+    "hanh-la":      { sellUnit: "bó",    minBuy: 1,   step: 1,   packSize: 50,   price: 3000,   shelfDays: 4 },
+    "sau-chanh":    { sellUnit: "quả",   minBuy: 1,   step: 1,   packSize: 1,    price: 1500,   shelfDays: 7 },
+    "gao":          { sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 1000, price: 32000,  shelfDays: 90 },
+    "yen-mach":     { sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 500,  price: 48000,  shelfDays: 180 },
+    "banh-mi-den":  { sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 10,   price: 40000,  shelfDays: 5 },
+    "banh-trang":   { sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 200,  price: 11000,  shelfDays: 7 },
+    "banh-pho":     { sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 250,  price: 13000,  shelfDays: 5 },
+    "hat-sen":      { sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 100,  price: 18000,  shelfDays: 120 },
+    "sua-chua":     { sellUnit: "vỉ",    minBuy: 1,   step: 1,   packSize: 4,    price: 28000,  shelfDays: 14 },
+    "sua-dau-nanh": { sellUnit: "hộp",   minBuy: 1,   step: 1,   packSize: 180,  price: 7000,   shelfDays: 7 },
+    "hat-dieu":     { sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 100,  price: 38000,  shelfDays: 120 },
+    "nuoc-dua":     { sellUnit: "quả",   minBuy: 1,   step: 1,   packSize: 300,  price: 14000,  shelfDays: 3 },
+    "tom-kho":      { sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 50,   price: 33000,  shelfDays: 90 },
+    "gung-toi-hanh":{ sellUnit: "gói",   minBuy: 1,   step: 1,   packSize: 100,  price: 8000,   shelfDays: 10 },
+    "nuoc-mam":     { sellUnit: "chai",  minBuy: 1,   step: 1,   packSize: 500,  price: 33000,  shelfDays: 180 },
+    "nuoc-tuong":   { sellUnit: "chai",  minBuy: 1,   step: 1,   packSize: 500,  price: 25000,  shelfDays: 180 },
+    "dau-an":       { sellUnit: "chai",  minBuy: 1,   step: 1,   packSize: 1000, price: 55000,  shelfDays: 180 }
+  };
+
+  function getDefaultBuyRule(ingId, fallbackItem) {
+    const entry = ingId ? INGREDIENT_BY_ID[ingId] : null;
+    if (ingId && DEFAULT_BUY_RULE_OVERRIDES[ingId]) {
+      return { ...DEFAULT_BUY_RULE_OVERRIDES[ingId] };
+    }
+    const nameLower = normText((entry && entry.name) || (fallbackItem && fallbackItem.name) || "");
+    const unit = normalizeUnitKey((entry && entry.canonicalUnit) || (fallbackItem && fallbackItem.unit) || "g");
+    const cat = (entry && entry.category) || (fallbackItem && fallbackItem.category) || "khac";
+
+    // Cá con theo con
+    if (unit === "con" || (/\bca\b/.test(nameLower) && !nameLower.includes("khuc") && !nameLower.includes("ca chua"))) {
+      return { sellUnit: "con", minBuy: 1, step: 1, packSize: 1, price: 35000, shelfDays: 2 };
+    }
+    // Thịt/tôm/cá khúc theo g: từ 300g, bước +100g
+    if (cat === "thit-ca" && unit === "g") {
+      const p = entry && entry.pricePerUnit ? Math.round(entry.pricePerUnit * 1000) : 140000;
+      return { sellUnit: "g", minBuy: 300, step: 100, packSize: 1, price: p, shelfDays: 3 };
+    }
+    if (cat === "gia-vi") {
+      return { sellUnit: unit === "ml" ? "chai" : "gói", minBuy: 1, step: 1, packSize: unit === "ml" ? 500 : 100, price: 25000, shelfDays: 120 };
+    }
+    if (cat === "do-kho") {
+      return { sellUnit: "gói", minBuy: 1, step: 1, packSize: unit === "g" ? 500 : 1, price: 30000, shelfDays: 90 };
+    }
+    if (cat === "rau-cu") {
+      return { sellUnit: unit === "g" ? "bó" : unit, minBuy: 1, step: 1, packSize: unit === "g" ? 200 : 1, price: 10000, shelfDays: 4 };
+    }
+    return { sellUnit: unit || "gói", minBuy: 1, step: 1, packSize: 1, price: 20000, shelfDays: 7 };
+  }
+
+  function getBuyRule(ingId, userOverrides, fallbackItem) {
+    const base = getDefaultBuyRule(ingId, fallbackItem);
+    const savedMap = userOverrides || (window.Bep2Store && typeof window.Bep2Store.getIngredientRules === "function" ? window.Bep2Store.getIngredientRules() : {});
+    const ov = ingId && savedMap && savedMap[ingId];
+    if (!ov || typeof ov !== "object") return base;
+    const entry = ingId ? INGREDIENT_BY_ID[ingId] : null;
+    const sellUnit = normalizeUnitKey(ov.sellUnit || base.sellUnit) || base.sellUnit;
+    let packSize = Number(ov.packSize);
+    if (!Number.isFinite(packSize) || packSize <= 0) {
+      if (entry && sellUnit === entry.canonicalUnit) packSize = 1;
+      else if (entry && entry.unitFactors && entry.unitFactors[sellUnit]) packSize = entry.unitFactors[sellUnit];
+      else packSize = base.packSize || 1;
+    }
+    return {
+      sellUnit,
+      minBuy: Math.max(0.1, Number(ov.minBuy) || base.minBuy),
+      step: Math.max(0.1, Number(ov.step) || base.step),
+      packSize,
+      price: Math.max(0, Number.isFinite(Number(ov.price)) ? Number(ov.price) : base.price),
+      shelfDays: Math.max(1, Math.round(Number(ov.shelfDays) || base.shelfDays))
+    };
+  }
+
+  function formatCompactQty(qty, unit) {
+    const n = Math.round((Number(qty) || 0) * 100) / 100;
+    const s = String(n).replace(/\.0+$/, "");
+    return unit === "g" || unit === "ml" ? `${s}${unit}` : `${s} ${unit}`;
+  }
+
+  /**
+   * Tính lượng mua sát thực tế: làm tròn LÊN theo minBuy và step của nguyên liệu.
+   * Ví dụ: thịt cần 50g -> mua 300g, dư 250g; cần 150g -> mua 300g, dư 150g; cần 450g -> mua 500g, dư 50g.
+   */
+  function computeRealisticBuy(ingId, netNeedCanonical, userOverrides, fallbackItem) {
+    const entry = ingId ? INGREDIENT_BY_ID[ingId] : null;
+    const canonicalUnit = (entry && entry.canonicalUnit) || (fallbackItem && fallbackItem.unit) || "g";
+    const rule = getBuyRule(ingId, userOverrides, fallbackItem);
+    const need = Math.max(0, Number(netNeedCanonical) || 0);
+
+    if (need <= 0.001) {
+      return {
+        needCanonical: 0,
+        buySellQty: 0,
+        buyCanonical: 0,
+        surplusCanonical: 0,
+        estPrice: 0,
+        sellUnit: rule.sellUnit,
+        canonicalUnit,
+        rule,
+        summaryText: ""
+      };
+    }
+
+    const packSize = rule.sellUnit === canonicalUnit ? 1 : (Number(rule.packSize) || 1);
+    const rawSellNeed = need / packSize;
+    let buySellQty;
+    if (rawSellNeed <= rule.minBuy + 1e-9) {
+      buySellQty = rule.minBuy;
+    } else {
+      const steps = Math.ceil((rawSellNeed - rule.minBuy - 1e-9) / rule.step);
+      buySellQty = rule.minBuy + steps * rule.step;
+    }
+    buySellQty = Math.round(buySellQty * 1000) / 1000;
+    const buyCanonical = Math.round(buySellQty * packSize * 1000) / 1000;
+    const surplusCanonical = Math.max(0, Math.round((buyCanonical - need) * 1000) / 1000);
+
+    let estPrice = 0;
+    if (rule.sellUnit === "g" || rule.sellUnit === "ml") {
+      estPrice = Math.round(((buySellQty / 1000) * rule.price) / 500) * 500;
+    } else {
+      estPrice = Math.round(buySellQty * rule.price);
+    }
+
+    const needLabel = formatCompactQty(need, canonicalUnit);
+    const buyLabel = rule.sellUnit === canonicalUnit
+      ? formatCompactQty(buySellQty, rule.sellUnit)
+      : `${formatCompactQty(buySellQty, rule.sellUnit)} (${formatCompactQty(buyCanonical, canonicalUnit)})`;
+    const surplusLabel = formatCompactQty(surplusCanonical, canonicalUnit);
+    const summaryText = `cần ${needLabel}, mua ${buyLabel}, dư ${surplusLabel}`;
+
+    return {
+      needCanonical: Math.round(need * 100) / 100,
+      buySellQty,
+      buyCanonical,
+      surplusCanonical,
+      estPrice,
+      sellUnit: rule.sellUnit,
+      canonicalUnit,
+      rule,
+      summaryText
+    };
   }
 
   /* ============================================================
@@ -594,6 +777,10 @@
     findIngredientByName,
     convertToCanonical,
     formatCanonicalQty,
+    formatCompactQty,
+    getDefaultBuyRule,
+    getBuyRule,
+    computeRealisticBuy,
     getDishById: (id) => DISH_CATALOG.find((d) => d.id === id) || null,
     getDishesByRole: (roleType) => DISH_CATALOG.filter((d) => d.roleType === roleType)
   };
