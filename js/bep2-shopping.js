@@ -18,6 +18,9 @@
 
   let editingShopId = null;
   let editingRuleIngId = null;
+  let shopUndoTimer = null;
+  let shopUndoSnapshot = null;
+  let shopUndoCount = 0;
 
   function esc(str) {
     return String(str || "")
@@ -46,10 +49,20 @@
 
   function syncFromWeeklyPlan(silent = false) {
     if (!window.Bep2Planner || !window.Bep2Store || !window.Bep2Catalog) return;
+    const cur = window.Bep2Store.getShopping();
+    // Nếu người dùng đã bấm "Xóa tất cả", không tự tạo lại khi chạy ngầm/tải lại — chỉ tạo lại khi bấm Đồng bộ
+    if (silent && cur.clearedByUser) return cur;
+
+    if (shopUndoTimer) {
+      clearTimeout(shopUndoTimer);
+      shopUndoTimer = null;
+      shopUndoSnapshot = null;
+      shopUndoCount = 0;
+    }
+
     const plan = window.Bep2Planner.ensureWeeklyPlan();
     const agg = window.Bep2Planner.aggregatePlanIngredients(plan);
     const { map: stockMap, warnings: stockWarnings } = window.Bep2Store.getAvailableStockMap();
-    const cur = window.Bep2Store.getShopping();
 
     const prevChecked = new Set(cur.checkedIds || []);
     const autoItems = [];
@@ -87,6 +100,7 @@
     const validIds = new Set([...autoItems.map((x) => x.id), ...(cur.manualItems || []).map((x) => x.id)]);
     const next = {
       ...cur,
+      clearedByUser: false,
       people: Number(plan.people) || 2,
       items: autoItems,
       coveredItems,
@@ -269,12 +283,68 @@
     `;
   }
 
+  function clearAllShoppingItems() {
+    const cur = window.Bep2Store.getShopping();
+    const allItems = getAllActiveItems(cur);
+    if (!allItems.length) return;
+
+    if (shopUndoTimer) clearTimeout(shopUndoTimer);
+    shopUndoCount = allItems.length;
+    shopUndoSnapshot = {
+      items: JSON.parse(JSON.stringify(cur.items || [])),
+      manualItems: JSON.parse(JSON.stringify(cur.manualItems || [])),
+      checkedIds: [...(cur.checkedIds || [])],
+      importedIds: [...(cur.importedIds || [])],
+      coveredItems: JSON.parse(JSON.stringify(cur.coveredItems || [])),
+      warnings: [...(cur.warnings || [])]
+    };
+    editingShopId = null;
+    editingRuleIngId = null;
+
+    shopUndoTimer = setTimeout(() => {
+      shopUndoTimer = null;
+      shopUndoSnapshot = null;
+      shopUndoCount = 0;
+      const bar = document.getElementById("shopClearUndoBar");
+      if (bar) bar.remove();
+    }, 5000);
+
+    // Chỉ xóa danh sách đi chợ, không đụng tủ lạnh, thực đơn 7 ngày, nhật ký
+    window.Bep2Store.saveShopping({
+      ...cur,
+      items: [],
+      manualItems: [],
+      checkedIds: [],
+      importedIds: [],
+      coveredItems: [],
+      warnings: [],
+      clearedByUser: true,
+      lastSyncedAt: cur.lastSyncedAt || new Date().toISOString()
+    });
+  }
+
+  function undoClearAllShopping() {
+    if (!shopUndoSnapshot) return;
+    const snap = shopUndoSnapshot;
+    if (shopUndoTimer) clearTimeout(shopUndoTimer);
+    shopUndoTimer = null;
+    shopUndoSnapshot = null;
+    shopUndoCount = 0;
+
+    const cur = window.Bep2Store.getShopping();
+    window.Bep2Store.saveShopping({
+      ...cur,
+      ...snap,
+      clearedByUser: false
+    });
+  }
+
   function renderShoppingView() {
     const root = document.getElementById("shoppingView");
     if (!root || !window.Bep2Store || !window.Bep2Catalog) return;
 
     let shop = window.Bep2Store.getShopping();
-    if (!shop.lastSyncedAt && window.Bep2Planner) {
+    if (!shop.clearedByUser && !shop.lastSyncedAt && window.Bep2Planner) {
       shop = syncFromWeeklyPlan(true) || shop;
     }
 
@@ -300,7 +370,7 @@
         <span class="pill">👨‍👩‍👧 ${plan ? plan.people : (shop.people || 2)} người ăn</span>
         <span class="pill">🛒 ${allItems.length} món cần mua</span>
         <span class="pill cypress">✓ Đã mua: ${checkedCount}/${allItems.length}</span>
-        <span class="pill gold">💰 Dự kiến (theo lượng mua): ~${fmt(totalCost)}</span>
+        <span class="pill gold">💰 Dự kiến (theo lượng mua): ${totalCost > 0 ? `~${fmt(totalCost)}` : "0đ"}</span>
       `;
     }
 
@@ -323,8 +393,16 @@
 
     const listEl = document.getElementById("shopGroupsList");
     if (listEl) {
+      const undoBarHtml = (shopUndoTimer && shopUndoSnapshot)
+        ? `<div id="shopClearUndoBar" class="bep2-info-banner" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.7rem;">
+             <span>Đã xóa <strong>${shopUndoCount}</strong> món · <button type="button" class="bep2-mini-btn cypress" id="btnUndoClearShopping" style="margin-left:0.25rem;">Hoàn tác</button></span>
+           </div>`
+        : "";
+
       if (!allItems.length) {
-        listEl.innerHTML = `<div class="bep2-info-banner">Danh sách đi chợ đang trống — bấm "🔄 Đồng bộ từ Thực đơn 7 ngày" hoặc tự thêm nguyên liệu bên trên!</div>`;
+        listEl.innerHTML = `${undoBarHtml}<div class="bep2-info-banner">Danh sách đi chợ đang trống — bấm "🔄 Đồng bộ từ Thực đơn 7 ngày" để tạo lại danh sách hoặc tự thêm nguyên liệu bên trên!</div>`;
+        const undoBtn = document.getElementById("btnUndoClearShopping");
+        if (undoBtn) undoBtn.addEventListener("click", undoClearAllShopping);
       } else {
         const grouped = {};
         SHOP_CATS.forEach(([k]) => { grouped[k] = []; });
@@ -333,7 +411,13 @@
           grouped[k].push(it);
         });
 
-        listEl.innerHTML = SHOP_CATS
+        const clearBarHtml = `
+          <div style="display:flex;justify-content:flex-end;margin-bottom:0.55rem;">
+            <button type="button" class="bep2-mini-btn danger" id="btnClearAllShopping">🗑️ Xóa tất cả</button>
+          </div>
+        `;
+
+        listEl.innerHTML = undoBarHtml + clearBarHtml + SHOP_CATS
           .filter(([k]) => grouped[k].length)
           .map(([k, label]) => {
             const rows = grouped[k].map((it) => {
@@ -384,6 +468,11 @@
               </div>
             `;
           }).join("");
+
+        const clearAllBtn = document.getElementById("btnClearAllShopping");
+        if (clearAllBtn) clearAllBtn.addEventListener("click", clearAllShoppingItems);
+        const undoBtn = document.getElementById("btnUndoClearShopping");
+        if (undoBtn) undoBtn.addEventListener("click", undoClearAllShopping);
 
         listEl.querySelectorAll("[data-sact]").forEach((el) => {
           const act = el.dataset.sact;
