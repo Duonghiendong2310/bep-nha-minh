@@ -255,23 +255,16 @@ function validateModelItem(obj) {
   };
 }
 
-// Bước 2: Dùng 1 model rẻ có tra web (Gemini 3.5 Flash-Lite + Google Search grounding)
-async function lookupGeminiWeb(query) {
-  const apiKey = String(process.env.GEMINI_API_KEY || "").trim();
-  if (!apiKey) return { status: "error", upstreamStatus: 503, errorCode: "MISSING_API_KEY" };
-
-  const model = String(process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-
-  const prompt = [
-    `Tra cứu thông tin dinh dưỡng cho ĐÚNG món ăn/thực phẩm: "${query}".`,
-    "Quy tắc bắt buộc:",
-    "- Dùng công cụ tìm kiếm web để lấy dữ liệu đáng tin cậy.",
-    "- KHÔNG bịa số. KHÔNG thay bằng món khác hoặc món gần giống.",
-    "- Nếu không tìm thấy dữ liệu rõ ràng cho đúng món này, trả về đúng JSON: {\"found\":false}",
-    "- Nếu tìm thấy, CHỈ trả về 1 object JSON thuần (không markdown, không giải thích):",
-    "{\"found\":true,\"name\":\"Tên món tiếng Việt\",\"serving\":\"1 phần (vd: 1 gói 75g / 100g / 1 tô)\",\"gramsPerUnit\":100,\"kcal\":0,\"protein\":0,\"carb\":0,\"fat\":0,\"salt\":0,\"source\":\"Tên nguồn tham khảo\"}"
-  ].join("\n");
+async function callGeminiOnce({ url, apiKey, prompt, useGoogleSearch }) {
+  const payload = {
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: {
+      maxOutputTokens: 1024
+    }
+  };
+  if (useGoogleSearch) {
+    payload.tools = [{ google_search: {} }];
+  }
 
   const resp = await fetchJsonWithTimeout(url, {
     method: "POST",
@@ -279,13 +272,7 @@ async function lookupGeminiWeb(query) {
       "Content-Type": "application/json",
       "x-goog-api-key": apiKey
     },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      tools: [{ google_search: {} }],
-      generationConfig: {
-        maxOutputTokens: 1024
-      }
-    })
+    body: JSON.stringify(payload)
   }, 12000);
 
   if (!resp.ok || !resp.data) {
@@ -320,11 +307,43 @@ async function lookupGeminiWeb(query) {
       return { status: "not_found" };
     }
     const item = validateModelItem(parsed);
-    if (item) return { status: "found", item };
+    if (item) {
+      if (!useGoogleSearch) item.source = "AI ước tính (Gemini)";
+      return { status: "found", item };
+    }
     return { status: "error", upstreamStatus: 502, errorCode: "INVALID_MODEL_FIELDS" };
   } catch {
     return { status: "error", upstreamStatus: 502, errorCode: "JSON_PARSE_ERROR" };
   }
+}
+
+// Bước 2: Dùng 1 model rẻ (Gemini 3.5 Flash-Lite).
+// Thử Google Search grounding trước; nếu key gói miễn phí bị 429 (0 lượt Search Grounding/ngày) thì tự fallback sang Gemini 3.5 Flash-Lite chuẩn (500 lượt/ngày miễn phí).
+async function lookupGeminiWeb(query) {
+  const apiKey = String(process.env.GEMINI_API_KEY || "").trim();
+  if (!apiKey) return { status: "error", upstreamStatus: 503, errorCode: "MISSING_API_KEY" };
+
+  const model = String(process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+  const prompt = [
+    `Tra cứu thông tin dinh dưỡng cho ĐÚNG món ăn/thực phẩm: "${query}".`,
+    "Quy tắc bắt buộc:",
+    "- KHÔNG bịa số. KHÔNG thay bằng món khác hoặc món gần giống.",
+    "- Nếu đây là tên vô nghĩa, không phải món ăn/thực phẩm, hoặc không có dữ liệu dinh dưỡng rõ ràng cho đúng món này, trả về đúng JSON: {\"found\":false}",
+    "- Nếu có dữ liệu rõ ràng, CHỈ trả về 1 object JSON thuần (không markdown, không giải thích):",
+    "{\"found\":true,\"name\":\"Tên món tiếng Việt\",\"serving\":\"1 phần (vd: 1 gói 75g / 100g / 1 tô)\",\"gramsPerUnit\":100,\"kcal\":0,\"protein\":0,\"carb\":0,\"fat\":0,\"salt\":0,\"source\":\"Tên nguồn tham khảo\"}"
+  ].join("\n");
+
+  const useSearchByDefault = String(process.env.GEMINI_USE_SEARCH || "auto").toLowerCase() !== "false";
+  if (useSearchByDefault) {
+    const grounded = await callGeminiOnce({ url, apiKey, prompt, useGoogleSearch: true });
+    if (grounded.status !== "error" || grounded.upstreamStatus !== 429) {
+      return grounded;
+    }
+    // Gói miễn phí Gemini 3.x có 0 lượt Google Search Grounding/ngày -> fallback sang gọi model không kèm tool search
+  }
+  return callGeminiOnce({ url, apiKey, prompt, useGoogleSearch: false });
 }
 
 module.exports = async function handler(req, res) {
