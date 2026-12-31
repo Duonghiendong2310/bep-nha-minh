@@ -1,4 +1,4 @@
-const CACHE_NAME = "bep-nha-minh-pwa-v15";
+const CACHE_NAME = "bep-nha-minh-pwa-v16";
 const PRECACHE = [
   "./", "./index.html", "./css/main.css", "./css/bep2.css",
   "./data/meals-data.js", "./data/foods-data.js", "./js/bep2-matcher.js", "./data/bep2-catalog.js",
@@ -27,15 +27,23 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
-  if (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) {
+  const isCodeOrHtml =
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css");
+
+  if (isCodeOrHtml) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+          }
           return res;
         })
-        .catch(() => caches.match(event.request).then((r) => r || caches.match("./index.html")))
+        .catch(() => caches.match(event.request).then((r) => r || (url.pathname.endsWith("/") ? caches.match("./index.html") : undefined)))
     );
     return;
   }
