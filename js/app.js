@@ -1209,10 +1209,14 @@
       async function callServerFoodLookup(queryName) {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 11000);
+        const isStaticPages = /\.github\.io$/i.test(window.location.hostname);
+        const apiUrl = isStaticPages
+          ? "https://bep-nha-minh-gamma.vercel.app/api/food-lookup"
+          : "/api/food-lookup";
         try {
-          const res = await fetch("/api/food-lookup", {
+          const res = await fetch(apiUrl, {
             method: "POST",
-            credentials: "same-origin",
+            credentials: isStaticPages ? "omit" : "same-origin",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ query: queryName }),
             signal: ctrl.signal
