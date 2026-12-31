@@ -59,6 +59,7 @@
 
       <ul class="nav-links" id="navLinks" role="tablist" aria-label="Điều hướng chính">
         <li><a href="#muc-tu-lanh" data-view="fridge" id="navFridgeView">Tủ lạnh</a></li>
+        <li><a href="#muc-thuc-don" data-view="planner" id="navPlannerView">Thực đơn 7 ngày</a></li>
         <li><a href="#tinh-nang" data-view="meals" id="navHomeMeals">Mâm cơm</a></li>
         <li><a href="#muc-gym" data-view="gym" id="navGymView">Tính calo</a></li>
         <li><a href="#muc-kimchi" data-view="kimchi" id="navKimchiView">Kim chi</a></li>
@@ -940,6 +941,66 @@
         </div>
       </section>
     </div>
+
+    <!-- ============================================================
+         PHẦN 3: THỰC ĐƠN 7 NGÀY (GHÉP TỪ MÓN LẺ + PDF)
+    ============================================================ -->
+    <div id="plannerView" class="view-hidden">
+      <section id="muc-thuc-don" class="bep2-section">
+        <div class="container">
+          <div class="gym-top-bar">
+            <button type="button" class="btn btn-secondary" id="btnBackFromPlanner" style="padding: 0.58rem 1.15rem; font-size: 0.86rem;">
+              ← Quay lại Trang chủ
+            </button>
+            <span class="pill gold">Phần 3 · Thực đơn 7 ngày</span>
+          </div>
+
+          <div class="bep2-page-head">
+            <div>
+              <span class="section-eyebrow">Thứ 2 → Chủ nhật · Sáng, Trưa, Tối</span>
+              <h2>Thực đơn 7 ngày gia đình</h2>
+              <p class="bep2-page-sub">Ghép linh hoạt từ 39 món lẻ để hạn chế lặp món. Bấm 🔒 khóa món muốn giữ, ↻ đổi riêng từng món, hoặc xuất PDF ngay.</p>
+            </div>
+            <div class="pill-row" id="plannerSummaryPills"></div>
+          </div>
+
+          <div class="glass-surface bep2-card">
+            <div class="bep2-planner-toolbar">
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+                <input type="text" id="plannerNameInput" placeholder="Tên thực đơn (vd: Tuần 1 nhà mình)" style="padding:0.52rem 0.78rem;border-radius:12px;border:1px solid rgba(45,83,138,0.22);background:rgba(255,253,248,0.92);font-family:inherit;font-size:0.86rem;min-width:190px;" />
+                <select id="plannerPeopleSelect" aria-label="Số người ăn" style="padding:0.52rem 0.75rem;border-radius:12px;border:1px solid rgba(45,83,138,0.22);background:rgba(255,253,248,0.92);font-family:inherit;font-size:0.86rem;">
+                  <option value="1">1 người</option>
+                  <option value="2">2 người</option>
+                  <option value="3">3 người</option>
+                  <option value="4" selected>4 người</option>
+                  <option value="5">5 người</option>
+                  <option value="6">6 người</option>
+                  <option value="8">8 người</option>
+                </select>
+                <button type="button" class="btn btn-secondary" id="btnPlannerRegen" style="padding:0.54rem 0.9rem;font-size:0.84rem;">🎲 Đổi món chưa khóa</button>
+                <button type="button" class="btn btn-secondary" id="btnPlannerSaveCopy" style="padding:0.54rem 0.9rem;font-size:0.84rem;">💾 Lưu bản này</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+                <button type="button" class="btn btn-gold" id="btnPlannerToShopping" style="padding:0.54rem 0.95rem;font-size:0.84rem;">🛒 Tạo danh sách đi chợ</button>
+                <button type="button" class="btn btn-primary" id="btnPlannerPrintPdf" style="padding:0.54rem 0.95rem;font-size:0.84rem;">🖨️ In / Xuất PDF</button>
+                <button type="button" class="btn btn-secondary" id="btnPlannerDownloadHtml" style="padding:0.54rem 0.85rem;font-size:0.82rem;">⬇️ Tải HTML</button>
+                <button type="button" class="btn btn-secondary" id="btnOpenClassicHandbook" style="padding:0.54rem 0.85rem;font-size:0.82rem;">📖 Cẩm nang 7 ngày</button>
+              </div>
+            </div>
+            <div id="plannerSavedList" style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;"></div>
+          </div>
+
+          <div id="plannerDaysGrid" class="bep2-days-grid"></div>
+
+          <div class="glass-surface bep2-card" style="margin-top:1rem;">
+            <h3 class="bep2-card-title">
+              <span>🧺 Tổng hợp nguyên liệu cả tuần</span>
+            </h3>
+            <div id="plannerAggIngredients" style="display:flex;flex-wrap:wrap;gap:0.4rem;"></div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <!-- ============================================================
@@ -1096,5 +1157,6 @@
   <script src="js/app.js"></script>
   <script src="js/bep2-store.js"></script>
   <script src="js/bep2-fridge.js"></script>
+  <script src="js/bep2-planner.js"></script>
 </body>
 </html>

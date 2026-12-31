@@ -9,6 +9,7 @@
 - `js/app.js`: Logic v1 (mâm cơm, TDEE, nhật ký, lịch 365 ngày, 30 mèo, cẩm nang 7 ngày, backup) + bridge `window.BepV1`.
 - `js/bep2-store.js`: Store key v2, event bus `Bep2Bus`, kiểm tra hạn dùng & Sao lưu JSON v3 (tương thích ngược v2).
 - `js/bep2-fridge.js`: Phần 2 Tủ lạnh (CRUD, hạn dùng, gợi ý 3 nhóm) & modal Đã nấu chống trừ trùng.
+- `js/bep2-planner.js`: Phần 3 Thực đơn 7 ngày (ghép món lẻ Sáng/Trưa/Tối, khóa/đổi món, chi phí, PDF).
 - `cats/cats.json`: Danh mục 30 mèo gốc (`id` 1..30, `name`, `file`, `type`).
 - `cats/cat-01.svg`..`cat-30.svg`, `cats/ca-kho.svg`: Ảnh SVG gốc 30 mèo và cá khô.
 - `manifest.webmanifest`: Cấu hình PWA.

@@ -1,3 +1,4 @@
-- Step 0: DONE — Split index.html into css/, data/, js/; verified 0 console errors.
-- Step 1: DONE — Built Tủ lạnh (CRUD, expiry, strict unit conversion, 3-tier dish suggestions), Đã nấu modal (editable, anti-duplicate), Backup v3 (v2 compat); 0 console errors.
-- Next: Step 2 (Thực đơn 7 ngày ghép từ món lẻ, Sáng/Trưa/Tối, khóa/đổi món, PDF).
+- Step 0: DONE — Split index.html into css/, data/, js/; 0 console errors.
+- Step 1: DONE — Tủ lạnh (CRUD, expiry, strict unit conversion, 3-tier suggestions), Đã nấu modal, Backup v3.
+- Step 2: DONE — Thực đơn 7 ngày (39 món lẻ Sáng/Trưa/Tối, khóa/đổi từng món, chống lặp, chi phí, PDF).
+- Next: Step 3 (Danh sách đi chợ gộp trùng, trừ tủ lạnh, 4 nhóm, xác nhận nhập hàng).
