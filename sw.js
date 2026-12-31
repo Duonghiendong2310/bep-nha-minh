@@ -1,4 +1,4 @@
-const CACHE_NAME = "bep-nha-minh-pwa-v13";
+const CACHE_NAME = "bep-nha-minh-pwa-v14";
 const PRECACHE = [
   "./", "./index.html", "./css/main.css", "./css/bep2.css",
   "./data/meals-data.js", "./data/foods-data.js", "./js/bep2-matcher.js", "./data/bep2-catalog.js",
@@ -25,7 +25,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   if (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) {
     event.respondWith(

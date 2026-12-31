@@ -1137,7 +1137,8 @@
 
       function parseSingleFoodPhrase(raw) {
         if (!raw || !String(raw).trim()) return null;
-        const allFoods = [...customFoods, ...FOOD_CALORIES];
+        // Thứ tự bắt buộc: dữ liệu có sẵn -> đã lưu
+        const allFoods = [...FOOD_CALORIES, ...customFoods];
 
         let matchedFood = null;
         let parsed = null;
@@ -1199,159 +1200,49 @@
       }
 
       /* ============================================================
-         6B-2. TRA CỨU MÓN ĂN TRỰC TUYẾN (OPEN FOOD FACTS + WIKIPEDIA)
+         6B-2. TRA CỨU MÓN ĂN QUA SERVERLESS FUNCTION (/api/food-lookup)
+         - Chỉ gọi khi người dùng bấm "+ Cộng vào nhật ký", không gọi khi gõ.
+         - Hiện "ước tính", cho sửa, chỉ lưu & cộng vào nhật ký sau khi xác nhận.
       ============================================================ */
-      function medianNum(arr) {
-        if (!arr.length) return 0;
-        const s = [...arr].sort((a, b) => a - b);
-        const mid = Math.floor(s.length / 2);
-        return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-      }
+      let isLookingUpOnline = false;
 
-      async function fetchWithTimeout(url, ms = 6500) {
+      async function callServerFoodLookup(queryName) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), ms);
+        const timer = setTimeout(() => ctrl.abort(), 11000);
         try {
-          const res = await fetch(url, { signal: ctrl.signal });
-          if (!res.ok) return null;
-          return await res.json();
-        } catch (e) {
-          return null;
+          const res = await fetch("/api/food-lookup", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: queryName }),
+            signal: ctrl.signal
+          });
+          let data = null;
+          try { data = await res.json(); } catch {}
+          if (!res.ok) {
+            return {
+              ok: false,
+              status: res.status,
+              message: (data && data.message) || "Không thể tra cứu tự động lúc này."
+            };
+          }
+          if (data && data.found && data.item) {
+            return { ok: true, found: true, estimated: true, item: data.item };
+          }
+          return {
+            ok: true,
+            found: false,
+            message: (data && data.message) || "Không tìm thấy dữ liệu chính xác cho món này."
+          };
+        } catch (err) {
+          return {
+            ok: false,
+            offline: true,
+            message: "Không có kết nối mạng hoặc máy chủ tra cứu chưa sẵn sàng."
+          };
         } finally {
           clearTimeout(timer);
         }
-      }
-
-      async function searchOpenFoodFacts(term) {
-        const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(term)}&search_simple=1&action=process&json=1&page_size=8&fields=product_name,nutriments`;
-        const data = await fetchWithTimeout(url, 6500);
-        if (!data || !Array.isArray(data.products)) return null;
-
-        const valid = data.products
-          .map((p) => p.nutriments || {})
-          .filter((n) => {
-            const k = Number(n["energy-kcal_100g"] || (n["energy_100g"] ? n["energy_100g"] / 4.184 : 0));
-            return Number.isFinite(k) && k > 5 && k < 920;
-          })
-          .slice(0, 5);
-
-        if (!valid.length) return null;
-
-        const kcals = valid.map((n) => Number(n["energy-kcal_100g"] || n["energy_100g"] / 4.184));
-        const ps = valid.map((n) => Number(n["proteins_100g"] || 0)).filter((v) => v >= 0 && v <= 100);
-        const cs = valid.map((n) => Number(n["carbohydrates_100g"] || 0)).filter((v) => v >= 0 && v <= 100);
-        const fs = valid.map((n) => Number(n["fat_100g"] || 0)).filter((v) => v >= 0 && v <= 100);
-        const salts = valid
-          .map((n) => Number(n["salt_100g"] != null ? n["salt_100g"] : (n["sodium_100g"] != null ? n["sodium_100g"] * 2.5 : -1)))
-          .filter((v) => v >= 0 && v <= 100);
-
-        return {
-          kcal100: Math.round(medianNum(kcals)),
-          p100: +(medianNum(ps) || 0).toFixed(1),
-          c100: +(medianNum(cs) || 0).toFixed(1),
-          f100: +(medianNum(fs) || 0).toFixed(1),
-          salt100: +(salts.length ? medianNum(salts) : 0.35).toFixed(2),
-          sampleCount: valid.length
-        };
-      }
-
-      async function fetchWikiDescriptionVi(foodName) {
-        try {
-          const searchUrl = `https://vi.wikipedia.org/w/api.php?origin=*&action=query&list=search&srsearch=${encodeURIComponent(foodName)}&srlimit=2&format=json`;
-          const sData = await fetchWithTimeout(searchUrl, 4500);
-          const firstTitle = sData?.query?.search?.[0]?.title;
-          if (!firstTitle) return null;
-          const sumUrl = `https://vi.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(firstTitle)}`;
-          const sumData = await fetchWithTimeout(sumUrl, 4500);
-          if (sumData?.extract) {
-            const firstSentence = sumData.extract.split(/(?<=[.!?])\s+/)[0];
-            return firstSentence.length > 180 ? firstSentence.slice(0, 177) + "..." : firstSentence;
-          }
-          return null;
-        } catch (e) {
-          return null;
-        }
-      }
-
-      async function translateViToEn(foodName) {
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(foodName)}&langpair=vi|en`;
-        const data = await fetchWithTimeout(url, 4500);
-        const translated = data?.responseData?.translatedText;
-        if (!translated || normalizeVi(translated) === normalizeVi(foodName)) return null;
-        return translated.replace(/[.,!?]+$/g, "").trim();
-      }
-
-      async function lookupFoodOnline(rawPhrase) {
-        const info = extractQtyAndFoodName(rawPhrase);
-        const queryName = info.foodName;
-        if (!queryName || queryName.length < 2) return null;
-
-        // Run Vietnamese Wikipedia description + Open Food Facts in parallel
-        const [wikiDesc, offVi] = await Promise.all([
-          fetchWikiDescriptionVi(queryName),
-          searchOpenFoodFacts(queryName)
-        ]);
-
-        let nutrition = offVi;
-        let matchedVia = "Open Food Facts";
-        let enName = null;
-
-        if (!nutrition) {
-          enName = await translateViToEn(queryName);
-          if (enName) {
-            nutrition = await searchOpenFoodFacts(enName);
-            if (nutrition) matchedVia = `Open Food Facts (${enName})`;
-          }
-        }
-
-        if (!nutrition) {
-          return { notFound: true, info, wikiDesc, enName };
-        }
-
-        // Save into customFoods (per 100g base) so future lookups are instant!
-        const cleanKey = normalizeVi(queryName);
-        const displayName = queryName.charAt(0).toUpperCase() + queryName.slice(1);
-        const customEntry = {
-          id: "online-" + cleanKey.replace(/\s+/g, "-"),
-          name: displayName,
-          unit: info.exactGrams ? "100g" : info.unitLabel,
-          gramsPerUnit: info.exactGrams ? 100 : info.unitGrams,
-          kcal: Math.round((nutrition.kcal100 * (info.exactGrams ? 100 : info.unitGrams)) / 100),
-          p: +((nutrition.p100 * (info.exactGrams ? 100 : info.unitGrams)) / 100).toFixed(1),
-          c: +((nutrition.c100 * (info.exactGrams ? 100 : info.unitGrams)) / 100).toFixed(1),
-          f: +((nutrition.f100 * (info.exactGrams ? 100 : info.unitGrams)) / 100).toFixed(1),
-          salt: +(((nutrition.salt100 || 0.35) * (info.exactGrams ? 100 : info.unitGrams)) / 100).toFixed(2),
-          price: 0,
-          keys: [cleanKey],
-          source: `Tra cứu trực tuyến · ${matchedVia} (${nutrition.kcal100} kcal/100g)`,
-          desc: wikiDesc || null
-        };
-
-        customFoods = [customEntry, ...customFoods.filter((c) => c.id !== customEntry.id)].slice(0, 60);
-        saveStore("bepAmCustomFoods", customFoods);
-
-        // Compute exact result for what the user entered
-        const totalGrams = info.exactGrams ? Math.round(info.exactGrams) : Math.round(info.unitGrams * info.qty);
-        const factor100 = totalGrams / 100;
-        const label = info.exactGrams
-          ? `${formatQty(totalGrams)}${info.unitLabel === "ml" ? "ml" : "g"} ${displayName}`
-          : `${formatQty(info.qty)} ${info.unitLabel} ${displayName} (~${totalGrams}g)`;
-
-        return {
-          notFound: false,
-          item: {
-            foodId: customEntry.id,
-            label,
-            kcal: Math.round(nutrition.kcal100 * factor100),
-            p: +(nutrition.p100 * factor100).toFixed(1),
-            c: +(nutrition.c100 * factor100).toFixed(1),
-            f: +(nutrition.f100 * factor100).toFixed(1),
-            salt: +((nutrition.salt100 || 0.35) * factor100).toFixed(2),
-            price: 0,
-            source: customEntry.source,
-            desc: wikiDesc || null
-          }
-        };
       }
 
       const quickCalInput = document.getElementById("quickCalInput");
@@ -1492,99 +1383,191 @@
         `;
       }
 
-      async function handleOnlineLookupFlow(rawText, autoAdd = false) {
+      function renderFoodConfirmEditor({ rawText, parsed, foundItem, noticeText, isEstimated }) {
+        const titleEl = document.getElementById("calPreviewTitle");
+        const kcalEl = document.getElementById("calPreviewKcal");
+        const macrosEl = document.getElementById("calPreviewMacros");
+        const escHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+        const baseName = foundItem ? foundItem.name : (parsed.name || rawText);
+        const displayNameDefault = baseName.charAt(0).toUpperCase() + baseName.slice(1);
+        const defaultServing = foundItem
+          ? foundItem.serving
+          : (parsed.exactGrams ? `${formatQty(parsed.exactGrams)}g` : (parsed.exactMl ? `${formatQty(parsed.exactMl)}ml` : (parsed.unit ? `1 ${parsed.unit}` : "1 phần")));
+        const defaultGrams = foundItem
+          ? (Number(foundItem.gramsPerUnit) || 100)
+          : (parsed.exactGrams || parsed.exactMl || 100);
+
+        const factor = foundItem
+          ? (parsed.exactGrams ? parsed.exactGrams / Math.max(1, defaultGrams) : (parsed.exactMl ? parsed.exactMl / Math.max(1, defaultGrams) : (parsed.qty || 1)))
+          : 1;
+
+        const valKcal = foundItem ? Math.round(foundItem.kcal * factor) : "";
+        const valP = foundItem ? +(foundItem.protein * factor).toFixed(1) : "";
+        const valC = foundItem ? +(foundItem.carb * factor).toFixed(1) : "";
+        const valF = foundItem ? +(foundItem.fat * factor).toFixed(1) : "";
+        const valSalt = foundItem ? +(foundItem.salt * factor).toFixed(2) : "";
+
+        if (foundItem) {
+          titleEl.textContent = `${displayNameDefault} (ước tính)`;
+          kcalEl.textContent = `~${valKcal} kcal`;
+        } else {
+          titleEl.textContent = `Nhập tay cho "${rawText}"`;
+          kcalEl.textContent = "Nhập tay";
+        }
+
+        const badgeHtml = foundItem
+          ? `<div style="width:100%;margin-bottom:0.4rem;"><span class="online-badge">🌐 Ước tính · Nguồn: ${escHtml(foundItem.source)} — Kiểm tra/sửa rồi xác nhận</span></div>`
+          : `<div style="width:100%;margin-bottom:0.4rem;color:var(--vg-sienna);font-size:0.8rem;">${escHtml(noticeText || "Không tìm thấy dữ liệu chính xác — hãy nhập tay (không tự bịa số).")}</div>`;
+
+        macrosEl.innerHTML = `
+          ${badgeHtml}
+          <div style="width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.45rem;" id="lookupConfirmForm">
+            <label style="grid-column:1/-1;font-size:0.76rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.18rem;">
+              Tên món
+              <input type="text" id="lcName" value="${escHtml(displayNameDefault)}" maxlength="90" style="width:100%;box-sizing:border-box;padding:0.42rem 0.6rem;border-radius:10px;border:1px solid rgba(45,83,138,0.24);font-family:inherit;font-size:0.84rem;" />
+            </label>
+            <label style="font-size:0.76rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.18rem;">
+              Khẩu phần
+              <input type="text" id="lcServing" value="${escHtml(defaultServing)}" maxlength="50" style="width:100%;box-sizing:border-box;padding:0.42rem 0.6rem;border-radius:10px;border:1px solid rgba(45,83,138,0.24);font-family:inherit;font-size:0.84rem;" />
+            </label>
+            <label style="font-size:0.76rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.18rem;">
+              Calo (kcal) *
+              <input type="number" id="lcKcal" min="0" max="5000" step="any" placeholder="Nhập kcal" value="${valKcal}" style="width:100%;box-sizing:border-box;padding:0.42rem 0.6rem;border-radius:10px;border:1px solid rgba(45,83,138,0.24);font-family:inherit;font-size:0.84rem;" />
+            </label>
+            <label style="font-size:0.76rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.18rem;">
+              Đạm / Protein (g)
+              <input type="number" id="lcProtein" min="0" max="300" step="0.1" placeholder="0" value="${valP}" style="width:100%;box-sizing:border-box;padding:0.42rem 0.6rem;border-radius:10px;border:1px solid rgba(45,83,138,0.24);font-family:inherit;font-size:0.84rem;" />
+            </label>
+            <label style="font-size:0.76rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.18rem;">
+              Tinh bột / Carb (g)
+              <input type="number" id="lcCarb" min="0" max="400" step="0.1" placeholder="0" value="${valC}" style="width:100%;box-sizing:border-box;padding:0.42rem 0.6rem;border-radius:10px;border:1px solid rgba(45,83,138,0.24);font-family:inherit;font-size:0.84rem;" />
+            </label>
+            <label style="font-size:0.76rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.18rem;">
+              Chất béo / Fat (g)
+              <input type="number" id="lcFat" min="0" max="300" step="0.1" placeholder="0" value="${valF}" style="width:100%;box-sizing:border-box;padding:0.42rem 0.6rem;border-radius:10px;border:1px solid rgba(45,83,138,0.24);font-family:inherit;font-size:0.84rem;" />
+            </label>
+            <label style="font-size:0.76rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.18rem;">
+              Muối (g)
+              <input type="number" id="lcSalt" min="0" max="30" step="0.05" placeholder="0" value="${valSalt}" style="width:100%;box-sizing:border-box;padding:0.42rem 0.6rem;border-radius:10px;border:1px solid rgba(45,83,138,0.24);font-family:inherit;font-size:0.84rem;" />
+            </label>
+            <div style="grid-column:1/-1;display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.2rem;">
+              <button type="button" class="btn btn-cypress" id="btnConfirmLookupFood" style="padding:0.46rem 0.95rem;font-size:0.82rem;">✓ Xác nhận &amp; Cộng vào nhật ký</button>
+              <button type="button" class="btn btn-secondary" id="btnCancelLookupFood" style="padding:0.46rem 0.85rem;font-size:0.82rem;">Hủy</button>
+            </div>
+          </div>
+        `;
+
+        const cancelBtn = document.getElementById("btnCancelLookupFood");
+        if (cancelBtn) {
+          cancelBtn.addEventListener("click", () => updateLiveCalPreview());
+        }
+
+        const confirmBtn = document.getElementById("btnConfirmLookupFood");
+        if (confirmBtn) {
+          confirmBtn.addEventListener("click", () => {
+            const finalName = (document.getElementById("lcName").value || "").trim();
+            const finalServing = (document.getElementById("lcServing").value || "1 phần").trim();
+            const rawKcalStr = document.getElementById("lcKcal").value.trim();
+            const kcalVal = rawKcalStr === "" ? NaN : Number(rawKcalStr);
+            if (!finalName) {
+              showToast("Vui lòng nhập tên món.");
+              return;
+            }
+            if (!Number.isFinite(kcalVal) || kcalVal < 0 || kcalVal > 5000) {
+              showToast("Vui lòng nhập số kcal hợp lệ (0–5000).");
+              return;
+            }
+            const pVal = Math.max(0, Number(document.getElementById("lcProtein").value) || 0);
+            const cVal = Math.max(0, Number(document.getElementById("lcCarb").value) || 0);
+            const fVal = Math.max(0, Number(document.getElementById("lcFat").value) || 0);
+            const saltVal = Math.max(0, Number(document.getElementById("lcSalt").value) || 0);
+
+            const normFn = window.Bep2Matcher ? window.Bep2Matcher.normalizeName : (s) => String(s || "").trim().toLowerCase();
+            const aliasesSet = new Set([normFn(finalName)]);
+            if (parsed.name) aliasesSet.add(normFn(parsed.name));
+            const cleanAsciiKey = normalizeVi(parsed.name || finalName);
+
+            const baseFactor = Math.max(0.1, factor || 1);
+            const entry = {
+              id: "saved-" + cleanAsciiKey.replace(/[^a-z0-9]+/g, "-"),
+              name: finalName,
+              unit: finalServing,
+              gramsPerUnit: defaultGrams,
+              kcal: Math.round(kcalVal / baseFactor),
+              p: +(pVal / baseFactor).toFixed(1),
+              c: +(cVal / baseFactor).toFixed(1),
+              f: +(fVal / baseFactor).toFixed(1),
+              salt: +(saltVal / baseFactor).toFixed(2),
+              price: 0,
+              exactAliases: Array.from(aliasesSet),
+              keys: [cleanAsciiKey],
+              source: foundItem ? `Ước tính · ${foundItem.source}` : "Tự nhập & đã lưu"
+            };
+            customFoods = [entry, ...customFoods.filter((c) => c.id !== entry.id)].slice(0, 80);
+            saveStore("bepAmCustomFoods", customFoods);
+
+            const logLabel = parsed.hasQty ? `${rawText} (${finalName})` : `${finalServing} ${finalName}`;
+            addItemsToSelectedDate([{
+              foodId: entry.id,
+              label: isEstimated ? `${logLabel} (ước tính)` : logLabel,
+              kcal: Math.round(kcalVal),
+              p: +pVal.toFixed(1),
+              c: +cVal.toFixed(1),
+              f: +fVal.toFixed(1),
+              salt: +saltVal.toFixed(2),
+              price: 0,
+              source: entry.source
+            }]);
+            rememberRecentFood(rawText);
+            quickCalInput.value = "";
+            updateLiveCalPreview();
+            if (window.Bep2Nutrition) window.Bep2Nutrition.renderDailyFiberBadge();
+            if (window.Bep2Bus) window.Bep2Bus.emit("nutrition:logged", { kcal: Math.round(kcalVal) });
+            showToast(`✓ Đã xác nhận & lưu "${finalName}" (+${Math.round(kcalVal)} kcal). Lần sau sẽ dùng dữ liệu đã lưu!`);
+          });
+        }
+      }
+
+      async function handleOnlineLookupFlow(rawText) {
+        if (isLookingUpOnline) return;
+        const parsed = window.Bep2Matcher
+          ? window.Bep2Matcher.parseQtyUnitName(rawText)
+          : { name: rawText.trim(), qty: 1, hasQty: false, unit: null, exactGrams: null, exactMl: null };
+        const queryName = (parsed.name || rawText).trim();
+        if (!queryName || queryName.length < 2) {
+          showToast("Hãy nhập tên món từ 2 ký tự trở lên.");
+          return;
+        }
+
+        const submitBtn = document.querySelector('#quickCalForm button[type="submit"]');
+        const prevBtnText = submitBtn ? submitBtn.textContent : "+ Cộng vào nhật ký";
         const titleEl = document.getElementById("calPreviewTitle");
         const kcalEl = document.getElementById("calPreviewKcal");
         const macrosEl = document.getElementById("calPreviewMacros");
 
-        titleEl.textContent = `Đang tra cứu trên mạng cho "${rawText}"...`;
-        kcalEl.textContent = "...";
-        macrosEl.innerHTML = `<span class="online-badge">🌐 Đang kiểm tra Wikipedia &amp; dữ liệu dinh dưỡng Open Food Facts...</span>`;
-
-        const res = await lookupFoodOnline(rawText);
-        if (res && !res.notFound && res.item) {
-          renderPreviewItem(res.item);
-          if (autoAdd) {
-            addItemsToSelectedDate([res.item]);
-            rememberRecentFood(rawText);
-            quickCalInput.value = "";
-            showToast(`Đã tra mạng & lưu ${res.item.label} (+${res.item.kcal} kcal)!`);
-          } else {
-            showToast(`Đã tìm thấy trên mạng: ${res.item.label} (${res.item.kcal} kcal)!`);
-          }
-          return;
+        isLookingUpOnline = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Đang tra cứu...";
         }
+        titleEl.textContent = `Đang tra cứu "${queryName}"...`;
+        kcalEl.textContent = "...";
+        macrosEl.innerHTML = `<span class="online-badge">⏳ Đang tra cứu...</span>`;
 
-        // Fallback if offline or niche dish not in open nutrition databases
-        const info = res?.info || extractQtyAndFoodName(rawText);
-        const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(info.foodName + " bao nhiêu calo")}`;
-        const wikiHtml = res?.wikiDesc
-          ? `<div class="cal-online-desc" style="width:100%;"><strong>Thông tin tìm được:</strong> ${res.wikiDesc}</div>`
-          : "";
-
-        titleEl.textContent = `Chưa có dữ liệu kcal tự động cho "${rawText}"`;
-        kcalEl.textContent = "? kcal";
-        macrosEl.innerHTML = `
-          ${wikiHtml}
-          <div class="cal-online-actions" style="width:100%;">
-            <a href="${googleUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding: 0.38rem 0.85rem; font-size: 0.78rem;">
-              🔍 Xem nhanh trên Google
-            </a>
-            <span style="font-size: 0.78rem; color: var(--ink-muted);">hoặc nhập kcal để lưu nhớ cho lần sau:</span>
-          </div>
-          <div class="manual-kcal-inline" style="width:100%;">
-            <input type="number" id="manualKcalInput" min="1" max="3000" placeholder="Số kcal (vd: 250)" />
-            <button type="button" class="btn btn-gold" id="btnSaveManualFood" style="padding: 0.38rem 0.88rem; font-size: 0.78rem;">
-              + Lưu &amp; Cộng ngay
-            </button>
-          </div>
-        `;
-
-        const btnSaveManual = document.getElementById("btnSaveManualFood");
-        const manualInput = document.getElementById("manualKcalInput");
-        if (btnSaveManual && manualInput) {
-          btnSaveManual.addEventListener("click", () => {
-            const customKcal = Math.round(Number(manualInput.value));
-            if (!customKcal || customKcal <= 0) {
-              showToast("Hãy nhập số kcal hợp lệ lớn hơn 0!");
-              return;
-            }
-            const cleanKey = normalizeVi(info.foodName);
-            const displayName = info.foodName.charAt(0).toUpperCase() + info.foodName.slice(1);
-            const qtyFactor = info.exactGrams ? (info.exactGrams / 100) : info.qty;
-            const unitKcal = Math.round(customKcal / Math.max(0.1, qtyFactor));
-            const entry = {
-              id: "custom-" + cleanKey.replace(/\s+/g, "-"),
-              name: displayName,
-              unit: info.exactGrams ? "100g" : info.unitLabel,
-              gramsPerUnit: info.exactGrams ? 100 : info.unitGrams,
-              kcal: unitKcal,
-              p: Math.round((unitKcal * 0.2) / 4),
-              c: Math.round((unitKcal * 0.55) / 4),
-              f: Math.round((unitKcal * 0.25) / 9),
-              price: 0,
-              keys: [cleanKey],
-              source: "Đã lưu vào sổ tay cá nhân",
-              desc: res?.wikiDesc || null
-            };
-            customFoods = [entry, ...customFoods.filter((c) => c.id !== entry.id)].slice(0, 60);
-            saveStore("bepAmCustomFoods", customFoods);
-
-            const itemToLog = {
-              foodId: entry.id,
-              label: rawText,
-              kcal: customKcal,
-              p: Math.round((customKcal * 0.2) / 4),
-              c: Math.round((customKcal * 0.55) / 4),
-              f: Math.round((customKcal * 0.25) / 9),
-              price: 0
-            };
-            addItemsToSelectedDate([itemToLog]);
-            rememberRecentFood(rawText);
-            quickCalInput.value = "";
-            updateLiveCalPreview();
-            showToast(`Đã lưu "${displayName}" & cộng +${customKcal} kcal! Lần sau sẽ tự nhận diện.`);
-          });
+        try {
+          const resp = await callServerFoodLookup(queryName);
+          if (resp.ok && resp.found && resp.item) {
+            renderFoodConfirmEditor({ rawText, parsed, foundItem: resp.item, isEstimated: true });
+          } else {
+            renderFoodConfirmEditor({ rawText, parsed, foundItem: null, noticeText: resp.message, isEstimated: false });
+          }
+        } finally {
+          isLookingUpOnline = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = prevBtnText;
+          }
         }
       }
 
@@ -1604,20 +1587,10 @@
         const parsedList = parseFoodInputText(rawVal);
 
         if (!parsedList.length) {
-          titleEl.textContent = `Chưa có sẵn "${rawVal}" trong danh sách nhanh`;
-          kcalEl.textContent = "Tra mạng";
-          macrosEl.innerHTML = `
-            <span style="width: 100%;">Bấm nút bên dưới hoặc nhấn <strong>"+ Cộng vào nhật ký"</strong> để tự động tra cứu trên mạng xem món đó là gì và tính calo chuẩn xác.</span>
-            <div class="cal-online-actions" style="width:100%;">
-              <button type="button" class="btn btn-gold" id="btnLookupOnlineNow" style="padding: 0.42rem 0.95rem; font-size: 0.8rem;">
-                🌐 Tra cứu trên mạng ngay
-              </button>
-            </div>
-          `;
-          const btnOnline = document.getElementById("btnLookupOnlineNow");
-          if (btnOnline) {
-            btnOnline.addEventListener("click", () => handleOnlineLookupFlow(rawVal, false));
-          }
+          // KHÔNG gọi mạng khi đang gõ — chỉ tra khi người dùng bấm "+ Cộng vào nhật ký"
+          titleEl.textContent = `Chưa có sẵn "${rawVal}"`;
+          kcalEl.textContent = "Tra khi bấm cộng";
+          macrosEl.innerHTML = `<span>Bấm <strong>"+ Cộng vào nhật ký"</strong> để tra cứu trên mạng hoặc nhập tay.</span>`;
           return;
         }
 
@@ -2292,6 +2265,7 @@
 
       document.getElementById("quickCalForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (isLookingUpOnline) return;
         const rawText = quickCalInput.value.trim();
         if (!rawText) {
           showToast("Hãy nhập tên món ăn trước khi cộng vào nhật ký!");
@@ -2299,13 +2273,15 @@
         }
         const parsed = parseFoodInputText(rawText);
         if (!parsed.length) {
-          await handleOnlineLookupFlow(rawText, true);
+          await handleOnlineLookupFlow(rawText);
           return;
         }
         addItemsToSelectedDate(parsed);
         rememberRecentFood(rawText);
         quickCalInput.value = "";
         updateLiveCalPreview();
+        if (window.Bep2Nutrition) window.Bep2Nutrition.renderDailyFiberBadge();
+        if (window.Bep2Bus) window.Bep2Bus.emit("nutrition:logged", {});
         const addedKcal = parsed.reduce((a, b) => a + b.kcal, 0);
         showToast(`Đã lưu +${addedKcal} kcal lúc ${mealTimeInput.value || getCurrentHHMM()} ngày ${formatShortDateVN(selectedDateKey)}!`);
       });

@@ -1,4 +1,0 @@
-- Step 0–4: DONE — Split codebase, Tủ lạnh + Đã nấu + Backup v3, Thực đơn 7 ngày (39 món lẻ + PDF), Đi chợ, Trang chủ 5 phần.
-- Step 5: DONE — Dinh dưỡng (Kcal/P/C/F/Chất xơ, khẩu phần từng món, chặn giảm cân & bỏ Mifflin-St Jeor <18t ở mọi nơi).
-- Step 6: DONE — Nhà mèo (giữ trọn 30 mèo gốc, tính cách, nhiệm vụ hằng ngày, phòng mèo, trang trí, huy hiệu chống trùng).
-- Step 7: DONE — Kiểm thử tổng thể Desktop 1280×800 & Mobile 390×844 (0 lỗi console, 0 tràn ngang, fix thanh nav 1 hàng mobile).
