@@ -58,11 +58,12 @@
       </button>
 
       <ul class="nav-links" id="navLinks" role="tablist" aria-label="Điều hướng chính">
+        <li><a href="#top" data-view="home" id="navHomeView">Trang chủ</a></li>
         <li><a href="#muc-tu-lanh" data-view="fridge" id="navFridgeView">Tủ lạnh</a></li>
         <li><a href="#muc-thuc-don" data-view="planner" id="navPlannerView">Thực đơn 7 ngày</a></li>
         <li><a href="#muc-di-cho" data-view="shopping" id="navShoppingView">Đi chợ</a></li>
+        <li><a href="#muc-gym" data-view="gym" id="navGymView">Dinh dưỡng &amp; Mèo</a></li>
         <li><a href="#tinh-nang" data-view="meals" id="navHomeMeals">Mâm cơm</a></li>
-        <li><a href="#muc-gym" data-view="gym" id="navGymView">Tính calo</a></li>
         <li><a href="#muc-kimchi" data-view="kimchi" id="navKimchiView">Kim chi</a></li>
       </ul>
 
@@ -144,7 +145,7 @@
                 </div>
               </div>
 
-              <div class="hero-card-footer" style="justify-content: flex-end; margin-top: 0.9rem; padding-top: 0.85rem;">
+              <div class="hero-card-footer" style="justify-content: flex-end; margin-top: 0.9rem; padding-top: 0.85rem; flex-direction: column; gap: 0.45rem;">
                 <div style="display: flex; gap: 0.55rem; flex-wrap: wrap; width: 100%;">
                   <button type="button" class="btn btn-secondary" id="heroViewRecipe" style="flex: 1; padding: 0.6rem 0.95rem; font-size: 0.86rem;">
                     Xem công thức
@@ -153,9 +154,25 @@
                     Đổi món
                   </button>
                 </div>
+                <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; width: 100%;">
+                  <button type="button" class="bep2-mini-btn" id="heroFavBtn" style="flex: 1; background: rgba(255,253,247,0.14); color: #fbf5e6; border-color: rgba(250,231,174,0.36); padding: 0.42rem 0.7rem;">
+                    ♡ Lưu yêu thích
+                  </button>
+                  <button type="button" class="bep2-mini-btn" id="heroCookedBtn" style="flex: 1; background: rgba(227,170,54,0.22); color: #fae7ae; border-color: rgba(250,231,174,0.42); padding: 0.42rem 0.7rem;">
+                    🍳 Đã nấu
+                  </button>
+                </div>
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="bep2-home-hub" id="homeHubCards" aria-label="Điều hướng nhanh 4 phần"></div>
+        <div class="glass-surface bep2-card" id="homeFavoritesWrap" style="display:none; margin-top: 1rem;">
+          <h3 class="bep2-card-title" style="font-size: 1rem;"><span>♥ Món &amp; Mâm cơm yêu thích của nhà mình</span></h3>
+          <div id="homeFavoritesList" class="bep2-fridge-grid"></div>
         </div>
       </div>
     </section>
@@ -1231,5 +1248,6 @@
   <script src="js/bep2-fridge.js"></script>
   <script src="js/bep2-planner.js"></script>
   <script src="js/bep2-shopping.js"></script>
+  <script src="js/bep2-home.js"></script>
 </body>
 </html>

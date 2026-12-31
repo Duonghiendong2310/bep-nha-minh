@@ -3476,8 +3476,8 @@
           get currentTargetKcal() { return currentTargetKcal; },
           get currentTargetProteinG() { return currentTargetProteinG; },
           get currentTargetSaltG() { return currentTargetSaltG; },
-          get heroMealIndex() { return heroMealIndex; },
-          set heroMealIndex(v) { heroMealIndex = v; }
+          get heroMealIndex() { return heroIndex; },
+          set heroMealIndex(v) { heroIndex = v; }
         })
       };
     })();

@@ -11,6 +11,7 @@
 - `js/bep2-fridge.js`: Phần 2 Tủ lạnh (CRUD, hạn dùng, gợi ý 3 nhóm) & modal Đã nấu chống trừ trùng.
 - `js/bep2-planner.js`: Phần 3 Thực đơn 7 ngày (ghép món lẻ Sáng/Trưa/Tối, khóa/đổi món, chi phí, PDF).
 - `js/bep2-shopping.js`: Phần 4 Danh sách đi chợ (gộp trùng, trừ tủ lạnh, 4 nhóm, chỉ nhập tủ lạnh khi xác nhận).
+- `js/bep2-home.js`: Phần 1 Trang chủ (Lưu yêu thích, Đã nấu, 4 thẻ điều hướng nhanh đồng bộ dữ liệu).
 - `cats/cats.json`: Danh mục 30 mèo gốc (`id` 1..30, `name`, `file`, `type`).
 - `cats/cat-01.svg`..`cat-30.svg`, `cats/ca-kho.svg`: Ảnh SVG gốc 30 mèo và cá khô.
 - `manifest.webmanifest`: Cấu hình PWA.
