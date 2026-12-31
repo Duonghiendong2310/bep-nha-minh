@@ -31,6 +31,7 @@
   <!-- Lora & Be Vietnam Pro: hiển thị dấu tiếng Việt sắc nét, đồng đều, không lỗi font -->
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/bep2.css" />
 </head>
 <body>
   <div class="ambient-orb orb-1" aria-hidden="true"></div>
@@ -57,6 +58,7 @@
       </button>
 
       <ul class="nav-links" id="navLinks" role="tablist" aria-label="Điều hướng chính">
+        <li><a href="#muc-tu-lanh" data-view="fridge" id="navFridgeView">Tủ lạnh</a></li>
         <li><a href="#tinh-nang" data-view="meals" id="navHomeMeals">Mâm cơm</a></li>
         <li><a href="#muc-gym" data-view="gym" id="navGymView">Tính calo</a></li>
         <li><a href="#muc-kimchi" data-view="kimchi" id="navKimchiView">Kim chi</a></li>
@@ -858,6 +860,86 @@
         </div>
       </section>
     </div>
+
+    <!-- ============================================================
+         PHẦN 2: TỦ LẠNH NHÀ MÌNH
+    ============================================================ -->
+    <div id="fridgeView" class="view-hidden">
+      <section id="muc-tu-lanh" class="bep2-section">
+        <div class="container">
+          <div class="gym-top-bar">
+            <button type="button" class="btn btn-secondary" id="btnBackFromFridge" style="padding: 0.58rem 1.15rem; font-size: 0.86rem;">
+              ← Quay lại Trang chủ
+            </button>
+            <span class="pill gold">Phần 2 · Tủ lạnh nhà mình</span>
+          </div>
+
+          <div class="bep2-page-head">
+            <div>
+              <span class="section-eyebrow">Quản lý tồn kho &amp; hạn sử dụng</span>
+              <h2>Tủ lạnh nhà mình</h2>
+              <p class="bep2-page-sub">Nhập nguyên liệu đang có để gợi ý món nấu ngay, kiểm soát hạn dùng và trừ kho khi đã nấu.</p>
+            </div>
+            <div class="pill-row" id="fridgeSummaryPills"></div>
+          </div>
+
+          <div class="glass-surface bep2-card">
+            <h3 class="bep2-card-title">
+              <span>Thêm / cập nhật nguyên liệu</span>
+            </h3>
+            <form id="fridgeAddForm" class="bep2-form-grid">
+              <div class="bep2-field bep2-field-full">
+                <label for="fridgeNameInput">Tên nguyên liệu</label>
+                <input type="text" id="fridgeNameInput" list="fridgeIngDatalist" placeholder="Vd: Ức gà phi lê, Cà chua, Trứng gà..." required autocomplete="off" />
+                <datalist id="fridgeIngDatalist"></datalist>
+              </div>
+              <div class="bep2-field">
+                <label for="fridgeQtyInput">Số lượng</label>
+                <input type="number" id="fridgeQtyInput" min="0.1" step="any" placeholder="500" required />
+              </div>
+              <div class="bep2-field">
+                <label for="fridgeUnitInput">Đơn vị</label>
+                <select id="fridgeUnitInput"></select>
+              </div>
+              <div class="bep2-field">
+                <label for="fridgeCatInput">Phân loại</label>
+                <select id="fridgeCatInput">
+                  <option value="rau-cu">Rau củ</option>
+                  <option value="thit-ca">Thịt cá</option>
+                  <option value="gia-vi">Gia vị</option>
+                  <option value="do-kho">Đồ khô</option>
+                  <option value="khac">Khác</option>
+                </select>
+              </div>
+              <div class="bep2-field">
+                <label for="fridgeExpiryInput">Hạn sử dụng</label>
+                <input type="date" id="fridgeExpiryInput" />
+              </div>
+              <div style="display:flex;gap:0.4rem;align-items:center;">
+                <button type="submit" class="btn btn-primary" id="fridgeSubmitBtn" style="padding:0.62rem 1rem;font-size:0.86rem;">+ Thêm vào tủ</button>
+                <button type="button" class="btn btn-secondary" id="fridgeCancelEditBtn" style="display:none;padding:0.62rem 0.85rem;font-size:0.84rem;">Hủy</button>
+              </div>
+            </form>
+            <div id="fridgeUnitHint" class="bep2-inline-hint"></div>
+          </div>
+
+          <div class="glass-surface bep2-card">
+            <h3 class="bep2-card-title"><span>Nguyên liệu trong tủ</span></h3>
+            <div id="fridgeCategoryChips" class="bep2-chips"></div>
+            <div id="fridgeUnitWarnings" class="bep2-warn-banner" style="display:none;margin-bottom:0.8rem;"></div>
+            <div id="fridgeItemsList" class="bep2-fridge-grid"></div>
+          </div>
+
+          <div class="glass-surface bep2-card">
+            <h3 class="bep2-card-title">
+              <span>✨ Gợi ý món ăn từ nguyên liệu có sẵn</span>
+            </h3>
+            <div id="fridgeSuggestTabs" class="bep2-chips"></div>
+            <div id="fridgeSuggestList" class="bep2-suggest-grid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <!-- ============================================================
@@ -989,12 +1071,30 @@
     </div>
   </div>
 
+  <div class="recipe-modal-backdrop" id="cookConfirmBackdrop" role="dialog" aria-modal="true" aria-labelledby="cookModalTitle">
+    <div class="recipe-modal" style="max-width: 540px;">
+      <button type="button" class="recipe-close-btn" id="cookCloseBtn" aria-label="Đóng xác nhận đã nấu">✕</button>
+      <span class="pill gold">🍳 Xác nhận đã nấu &amp; Trừ Tủ lạnh</span>
+      <h3 id="cookModalTitle" style="font-size: 1.25rem; color: var(--vg-midnight); margin-top: 0.45rem;">Xác nhận đã nấu</h3>
+      <p id="cookModalSub" style="font-size: 0.85rem; color: var(--ink-secondary); margin: 0.3rem 0 0.7rem;"></p>
+      <div id="cookModalWarn" class="bep2-warn-banner" style="display: none; margin-bottom: 0.75rem;"></div>
+      <div id="cookModalRows" style="max-height: 280px; overflow-y: auto;"></div>
+      <div style="display: flex; gap: 0.55rem; justify-content: flex-end; margin-top: 1rem; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary" id="btnCancelCookDeduct" style="padding: 0.55rem 1rem; font-size: 0.86rem;">Hủy</button>
+        <button type="button" class="btn btn-cypress" id="btnConfirmCookDeduct" style="padding: 0.55rem 1.15rem; font-size: 0.86rem;">✓ Xác nhận đã nấu &amp; Trừ tủ lạnh</button>
+      </div>
+    </div>
+  </div>
+
   <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
   <div class="holiday-celebration-banner" id="holidayBanner" role="status" aria-live="polite"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data/meals-data.js"></script>
   <script src="data/foods-data.js"></script>
+  <script src="data/bep2-catalog.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/bep2-store.js"></script>
+  <script src="js/bep2-fridge.js"></script>
 </body>
 </html>

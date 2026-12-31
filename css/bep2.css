@@ -1,0 +1,645 @@
+/* ============================================================
+   BẾP NHÀ MÌNH 2.0 — BỔ SUNG GIAO DIỆN ĐỒNG NHẤT PHONG CÁCH GỐC
+   Kế thừa 100% biến màu Van Gogh, font Lora & Be Vietnam Pro, ưu tiên mobile.
+============================================================ */
+
+.bep2-section {
+  padding: 2.1rem 0 3.6rem;
+}
+
+.bep2-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.bep2-page-head h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  color: var(--vg-midnight);
+  margin: 0.25rem 0 0.2rem;
+}
+
+.bep2-page-sub {
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.bep2-card {
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--radius-md);
+  margin-bottom: 1rem;
+}
+
+.bep2-card-title {
+  font-family: "Lora", Georgia, serif;
+  font-size: 1.12rem;
+  color: var(--vg-midnight);
+  margin: 0 0 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* Form gọn trên 1 hàng desktop, stack gọn trên mobile */
+.bep2-form-grid {
+  display: grid;
+  grid-template-columns: minmax(170px, 2fr) minmax(78px, 0.8fr) minmax(96px, 0.9fr) minmax(115px, 1fr) minmax(135px, 1.1fr) auto;
+  gap: 0.55rem;
+  align-items: end;
+}
+
+.bep2-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.bep2-field label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.bep2-field input,
+.bep2-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.58rem 0.72rem;
+  border-radius: 12px;
+  border: 1px solid rgba(45, 83, 138, 0.22);
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+}
+
+.bep2-field input:focus,
+.bep2-field select:focus {
+  outline: none;
+  border-color: var(--vg-cobalt);
+  box-shadow: 0 0 0 3px rgba(45, 83, 138, 0.12);
+}
+
+.bep2-inline-hint {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.bep2-warn-banner {
+  margin-top: 0.65rem;
+  padding: 0.68rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(182, 90, 51, 0.11);
+  border: 1px solid rgba(182, 90, 51, 0.32);
+  color: #7d3216;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.bep2-info-banner {
+  margin-top: 0.65rem;
+  padding: 0.68rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(45, 83, 138, 0.08);
+  border: 1px solid rgba(45, 83, 138, 0.24);
+  color: var(--vg-midnight);
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.bep2-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+/* Grid thẻ nguyên liệu Tủ lạnh */
+.bep2-fridge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.7rem;
+}
+
+.bep2-fridge-item {
+  background: rgba(255, 253, 247, 0.88);
+  border: 1px solid rgba(45, 83, 138, 0.16);
+  border-radius: 14px;
+  padding: 0.78rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.bep2-fridge-item.is-expired {
+  border-color: rgba(182, 90, 51, 0.45);
+  background: rgba(255, 244, 239, 0.92);
+}
+
+.bep2-fridge-item.is-soon {
+  border-color: rgba(198, 136, 34, 0.48);
+  background: rgba(255, 250, 235, 0.94);
+}
+
+.bep2-fridge-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.bep2-fridge-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--vg-midnight);
+  word-break: break-word;
+}
+
+.bep2-fridge-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.bep2-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bep2-badge.fresh {
+  background: var(--vg-olive-soft);
+  color: var(--vg-cypress);
+}
+
+.bep2-badge.soon {
+  background: var(--vg-butter);
+  color: var(--vg-ochre-deep);
+}
+
+.bep2-badge.expired {
+  background: rgba(182, 90, 51, 0.16);
+  color: #8c3414;
+}
+
+.bep2-badge.neutral {
+  background: var(--vg-sky-soft);
+  color: var(--vg-prussian);
+}
+
+.bep2-item-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+  flex-wrap: wrap;
+}
+
+.bep2-mini-btn {
+  padding: 0.3rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 83, 138, 0.22);
+  background: rgba(255, 253, 246, 0.9);
+  color: var(--vg-prussian);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bep2-mini-btn:hover {
+  background: var(--vg-sky-soft);
+}
+
+.bep2-mini-btn.danger {
+  border-color: rgba(182, 90, 51, 0.32);
+  color: #933818;
+}
+
+.bep2-mini-btn.gold {
+  background: var(--vg-butter);
+  border-color: rgba(198, 136, 34, 0.45);
+  color: var(--vg-midnight);
+}
+
+.bep2-mini-btn.cypress {
+  background: var(--vg-olive-soft);
+  border-color: rgba(47, 84, 70, 0.35);
+  color: var(--vg-cypress);
+}
+
+/* Gợi ý món từ Tủ lạnh */
+.bep2-suggest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 0.8rem;
+}
+
+.bep2-suggest-card {
+  background: rgba(255, 253, 247, 0.92);
+  border: 1px solid rgba(45, 83, 138, 0.16);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bep2-suggest-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.bep2-suggest-head h4 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--vg-midnight);
+}
+
+.bep2-missing-list {
+  font-size: 0.79rem;
+  color: var(--ink-secondary);
+  background: rgba(237, 227, 200, 0.48);
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+}
+
+.bep2-missing-list strong {
+  color: var(--vg-sienna);
+}
+
+/* Modal Đã nấu */
+.bep2-cook-row {
+  display: grid;
+  grid-template-columns: 1fr 84px 72px;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed rgba(45, 83, 138, 0.16);
+}
+
+.bep2-cook-row input {
+  padding: 0.4rem 0.55rem;
+  border-radius: 10px;
+  border: 1px solid rgba(45, 83, 138, 0.25);
+  font-family: inherit;
+  font-size: 0.85rem;
+  width: 100%;
+}
+
+/* Lưới điều hướng nhanh Trang chủ (4 phần) */
+.bep2-home-hub {
+  margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8rem;
+}
+
+.bep2-hub-tile {
+  text-align: left;
+  padding: 0.95rem 1rem;
+  border-radius: 18px;
+  border: 1px solid rgba(45, 83, 138, 0.18);
+  background: rgba(255, 251, 240, 0.84);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  font-family: inherit;
+}
+
+.bep2-hub-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(198, 136, 34, 0.55);
+  box-shadow: 0 8px 20px rgba(22, 38, 66, 0.08);
+}
+
+.bep2-hub-tile strong {
+  display: block;
+  font-family: "Lora", Georgia, serif;
+  font-size: 0.98rem;
+  color: var(--vg-midnight);
+  margin-bottom: 0.2rem;
+}
+
+.bep2-hub-tile span {
+  display: block;
+  font-size: 0.79rem;
+  color: var(--ink-secondary);
+}
+
+/* Thực đơn 7 ngày */
+.bep2-planner-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.9rem;
+}
+
+.bep2-days-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 0.85rem;
+}
+
+.bep2-day-card {
+  background: rgba(255, 252, 244, 0.9);
+  border: 1px solid rgba(45, 83, 138, 0.18);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.bep2-day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed rgba(45, 83, 138, 0.18);
+}
+
+.bep2-day-head h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  color: var(--vg-midnight);
+}
+
+.bep2-meal-slot {
+  background: rgba(246, 240, 222, 0.55);
+  border: 1px solid rgba(45, 83, 138, 0.12);
+  border-radius: 12px;
+  padding: 0.6rem 0.72rem;
+}
+
+.bep2-slot-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--vg-cobalt);
+  margin-bottom: 0.35rem;
+}
+
+.bep2-dish-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.24rem 0;
+  font-size: 0.84rem;
+}
+
+.bep2-dish-line-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.bep2-dish-line-name:hover {
+  color: var(--vg-cobalt);
+  text-decoration: underline;
+}
+
+.bep2-icon-btn {
+  border: 1px solid rgba(45, 83, 138, 0.2);
+  background: #fffdf7;
+  border-radius: 8px;
+  padding: 0.2rem 0.42rem;
+  font-size: 0.76rem;
+  cursor: pointer;
+  color: var(--vg-prussian);
+  flex-shrink: 0;
+}
+
+.bep2-icon-btn.locked {
+  background: var(--vg-butter);
+  border-color: var(--vg-ochre);
+  color: var(--vg-midnight);
+}
+
+/* Danh sách đi chợ */
+.bep2-shop-group {
+  margin-bottom: 0.9rem;
+}
+
+.bep2-shop-group h4 {
+  font-size: 0.94rem;
+  color: var(--vg-midnight);
+  margin: 0 0 0.45rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bep2-shop-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.52rem 0.65rem;
+  border-radius: 12px;
+  background: rgba(255, 253, 247, 0.9);
+  border: 1px solid rgba(45, 83, 138, 0.14);
+  margin-bottom: 0.4rem;
+}
+
+.bep2-shop-row.checked {
+  opacity: 0.68;
+  background: rgba(221, 233, 224, 0.45);
+}
+
+.bep2-shop-row.checked .bep2-shop-name {
+  text-decoration: line-through;
+}
+
+.bep2-shop-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.bep2-shop-name {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--vg-midnight);
+}
+
+.bep2-shop-sub {
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+/* Sub-tabs Dinh dưỡng & Nhà mèo */
+.bep2-subtabs {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: rgba(22, 38, 66, 0.08);
+  border: 1px solid rgba(45, 83, 138, 0.16);
+  margin-bottom: 1rem;
+}
+
+.bep2-subtab {
+  border: none;
+  background: transparent;
+  padding: 0.48rem 1rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.bep2-subtab.active {
+  background: var(--vg-prussian);
+  color: #fbf5e6;
+}
+
+/* Phòng mèo */
+.bep2-cat-room-stage {
+  position: relative;
+  min-height: 175px;
+  border-radius: 18px;
+  padding: 1rem;
+  background: linear-gradient(180deg, rgba(246, 240, 222, 0.95) 0%, rgba(237, 227, 200, 0.95) 65%, rgba(219, 201, 162, 0.88) 100%);
+  border: 1px solid rgba(198, 136, 34, 0.38);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.bep2-cat-room-stage.has-starry-window {
+  background: linear-gradient(180deg, rgba(31, 54, 92, 0.15) 0%, rgba(246, 240, 222, 0.96) 55%, rgba(224, 206, 168, 0.92) 100%);
+}
+
+.bep2-room-decor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+}
+
+.bep2-room-cats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+}
+
+.bep2-room-cat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  width: 72px;
+  text-align: center;
+}
+
+.bep2-room-cat-item img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.bep2-room-cat-item span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--vg-midnight);
+  line-height: 1.2;
+}
+
+.bep2-mission-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(255, 253, 247, 0.9);
+  border: 1px solid rgba(45, 83, 138, 0.14);
+  margin-bottom: 0.45rem;
+}
+
+.bep2-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.6rem;
+}
+
+.bep2-badge-card {
+  padding: 0.7rem 0.8rem;
+  border-radius: 14px;
+  background: rgba(255, 253, 247, 0.9);
+  border: 1px solid rgba(45, 83, 138, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.bep2-badge-card.unlocked {
+  border-color: rgba(198, 136, 34, 0.55);
+  background: rgba(255, 250, 234, 0.95);
+}
+
+/* Mobile-first responsiveness — không tràn ngang ở 390px */
+@media (max-width: 900px) {
+  .bep2-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bep2-home-hub {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .bep2-section {
+    padding: 1.4rem 0 2.6rem;
+  }
+  .bep2-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bep2-form-grid .bep2-field-full {
+    grid-column: 1 / -1;
+  }
+  .bep2-days-grid,
+  .bep2-suggest-grid,
+  .bep2-fridge-grid {
+    grid-template-columns: 1fr;
+  }
+  .bep2-cook-row {
+    grid-template-columns: 1fr 70px 58px;
+  }
+  .bep2-home-hub {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+  }
+  .bep2-hub-tile {
+    padding: 0.75rem 0.8rem;
+  }
+}

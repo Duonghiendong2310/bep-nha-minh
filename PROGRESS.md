@@ -1,2 +1,3 @@
-- Step 0: DONE — Split index.html into css/main.css, data/meals-data.js, data/foods-data.js, js/app.js; updated sw.js & MAP.md; verified 0 console errors.
-- Next: Step 1 (Tủ lạnh, đơn vị chuẩn, nút Đã nấu, backup JSON v3).
+- Step 0: DONE — Split index.html into css/, data/, js/; verified 0 console errors.
+- Step 1: DONE — Built Tủ lạnh (CRUD, expiry, strict unit conversion, 3-tier dish suggestions), Đã nấu modal (editable, anti-duplicate), Backup v3 (v2 compat); 0 console errors.
+- Next: Step 2 (Thực đơn 7 ngày ghép từ món lẻ, Sáng/Trưa/Tối, khóa/đổi món, PDF).

@@ -1,6 +1,8 @@
-const CACHE_NAME = "bep-nha-minh-pwa-v3";
+const CACHE_NAME = "bep-nha-minh-pwa-v4";
 const PRECACHE = [
-  "/", "/index.html", "/css/main.css", "/data/meals-data.js", "/data/foods-data.js", "/js/app.js",
+  "/", "/index.html", "/css/main.css", "/css/bep2.css",
+  "/data/meals-data.js", "/data/foods-data.js", "/data/bep2-catalog.js",
+  "/js/app.js", "/js/bep2-store.js", "/js/bep2-fridge.js",
   "/logo.svg", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest", "/cats/cats.json", "/cats/ca-kho.svg"
 ];
 

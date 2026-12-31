@@ -247,11 +247,21 @@
       const headerCtaBtn = document.getElementById("headerCtaBtn");
 
       function setActiveView(viewName, scrollTargetId = null, skipScroll = false) {
+        const fridgeViewEl = document.getElementById("fridgeView");
+        const plannerViewEl = document.getElementById("plannerView");
+        const shoppingViewEl = document.getElementById("shoppingView");
+
         homeViewEl.classList.toggle("view-hidden", viewName !== "home");
         mealsViewEl.classList.toggle("view-hidden", viewName !== "meals");
         gymViewEl.classList.toggle("view-hidden", viewName !== "gym");
         if (kimchiViewEl) kimchiViewEl.classList.toggle("view-hidden", viewName !== "kimchi");
+        if (fridgeViewEl) fridgeViewEl.classList.toggle("view-hidden", viewName !== "fridge");
+        if (plannerViewEl) plannerViewEl.classList.toggle("view-hidden", viewName !== "planner");
+        if (shoppingViewEl) shoppingViewEl.classList.toggle("view-hidden", viewName !== "shopping");
 
+        document.querySelectorAll("#navLinks a[data-view]").forEach((a) => {
+          a.classList.toggle("nav-active", a.dataset.view === viewName);
+        });
         navHomeMeals.classList.toggle("nav-active", viewName === "meals");
         navGymView.classList.toggle("nav-active", viewName === "gym");
         if (navKimchiView) navKimchiView.classList.toggle("nav-active", viewName === "kimchi");
@@ -274,7 +284,7 @@
           mealsViewEl.querySelectorAll(".reveal").forEach((el) => el.classList.add("visible"));
           renderActiveMeal();
           if (!skipScroll) window.scrollTo({ top: 0, behavior: "smooth" });
-        } else if (viewName === "kimchi") {
+        } else if (["fridge", "planner", "shopping", "kimchi"].includes(viewName)) {
           headerCtaBtn.textContent = "Mâm cơm";
           headerCtaBtn.setAttribute("href", "#tinh-nang");
           headerCtaBtn.dataset.view = "meals";
@@ -295,6 +305,7 @@
             }
           }
         }
+        if (window.Bep2Bus) window.Bep2Bus.emit("view:changed", viewName);
       }
 
       document.getElementById("btnBackToHome").addEventListener("click", () => {
@@ -319,6 +330,15 @@
           } else if (targetId === "muc-kimchi") {
             e.preventDefault();
             setActiveView("kimchi");
+          } else if (targetId === "muc-tu-lanh") {
+            e.preventDefault();
+            setActiveView("fridge");
+          } else if (targetId === "muc-thuc-don") {
+            e.preventDefault();
+            setActiveView("planner");
+          } else if (targetId === "muc-di-cho") {
+            e.preventDefault();
+            setActiveView("shopping");
           } else if (["top", "muc-tieu", "cta"].includes(targetId)) {
             e.preventDefault();
             setActiveView("home", targetId);
@@ -2985,7 +3005,7 @@
       renderCatCollection();
 
       // Khôi phục đúng trang người dùng đang xem lần trước (Trang chủ / Mâm Cơm Việt / Góc Tập Gym)
-      if (userPrefs.activeView && ["home", "meals", "gym", "kimchi"].includes(userPrefs.activeView)) {
+      if (userPrefs.activeView && ["home", "meals", "gym", "kimchi", "fridge", "planner", "shopping"].includes(userPrefs.activeView)) {
         setActiveView(userPrefs.activeView, null, true);
       }
 
