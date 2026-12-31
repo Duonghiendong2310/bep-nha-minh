@@ -139,11 +139,19 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 6000) {
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, { ...options, signal: ctrl.signal });
-    if (!res.ok) return { ok: false, status: res.status };
-    const data = await res.json();
-    return { ok: true, data };
-  } catch {
-    return { ok: false, status: 0 };
+    let data = null;
+    try { data = await res.json(); } catch {}
+    if (!res.ok) {
+      const rawCode = data && data.error && (data.error.status || data.error.code);
+      const safeCode = typeof rawCode === "string" || typeof rawCode === "number"
+        ? String(rawCode).replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 40)
+        : `HTTP_${res.status}`;
+      return { ok: false, status: res.status, errorStatus: safeCode, timeout: false };
+    }
+    return { ok: true, status: res.status, data };
+  } catch (err) {
+    const isTimeout = err && err.name === "AbortError";
+    return { ok: false, status: 0, errorStatus: isTimeout ? "TIMEOUT" : "NETWORK_ERROR", timeout: isTimeout };
   } finally {
     clearTimeout(timer);
   }
@@ -165,10 +173,15 @@ async function lookupOpenFoodFacts(query) {
   const resp = await fetchJsonWithTimeout(url, {
     headers: { "User-Agent": "BepNhaMinh/2.0 (nutrition-lookup)" }
   }, 4500);
-  if (!resp.ok || !resp.data || !Array.isArray(resp.data.products)) return null;
+  if (!resp.ok) {
+    return { status: "error", upstreamStatus: resp.status, errorCode: resp.errorStatus };
+  }
+  if (!resp.data || !Array.isArray(resp.data.products)) {
+    return { status: "not_found" };
+  }
 
   const qTokens = tokensOf(query);
-  if (!qTokens.length) return null;
+  if (!qTokens.length) return { status: "not_found" };
 
   for (const p of resp.data.products) {
     const title = String(p.product_name_vi || p.product_name || "").trim();
@@ -193,18 +206,21 @@ async function lookupOpenFoodFacts(query) {
     const salt100 = Number(nutr.salt_100g ?? (nutr.sodium_100g != null ? Number(nutr.sodium_100g) * 2.5 : 0)) || 0;
 
     return {
-      name: brands && !title.toLowerCase().includes(brands.toLowerCase()) ? `${title} (${brands})` : title,
-      serving: p.serving_size ? String(p.serving_size).slice(0, 40) : `${gramsPerUnit}g`,
-      gramsPerUnit,
-      kcal: Math.round(kcal100 * factor),
-      protein: Math.round(p100 * factor * 10) / 10,
-      carb: Math.round(c100 * factor * 10) / 10,
-      fat: Math.round(f100 * factor * 10) / 10,
-      salt: Math.round(salt100 * factor * 100) / 100,
-      source: "Open Food Facts"
+      status: "found",
+      item: {
+        name: brands && !title.toLowerCase().includes(brands.toLowerCase()) ? `${title} (${brands})` : title,
+        serving: p.serving_size ? String(p.serving_size).slice(0, 40) : `${gramsPerUnit}g`,
+        gramsPerUnit,
+        kcal: Math.round(kcal100 * factor),
+        protein: Math.round(p100 * factor * 10) / 10,
+        carb: Math.round(c100 * factor * 10) / 10,
+        fat: Math.round(f100 * factor * 10) / 10,
+        salt: Math.round(salt100 * factor * 100) / 100,
+        source: "Open Food Facts"
+      }
     };
   }
-  return null;
+  return { status: "not_found" };
 }
 
 function validateModelItem(obj) {
@@ -239,12 +255,12 @@ function validateModelItem(obj) {
   };
 }
 
-// Bước 2: Dùng 1 model rẻ có tra web (Gemini Flash-Lite + Google Search grounding)
+// Bước 2: Dùng 1 model rẻ có tra web (Gemini 3.5 Flash-Lite + Google Search grounding)
 async function lookupGeminiWeb(query) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return null;
+  const apiKey = String(process.env.GEMINI_API_KEY || "").trim();
+  if (!apiKey) return { status: "error", upstreamStatus: 503, errorCode: "MISSING_API_KEY" };
 
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const model = String(process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   const prompt = [
@@ -267,27 +283,47 @@ async function lookupGeminiWeb(query) {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       tools: [{ google_search: {} }],
       generationConfig: {
-        temperature: 0.1,
-        maxOutputTokens: 320
+        maxOutputTokens: 1024
       }
     })
-  }, 9000);
+  }, 12000);
 
-  if (!resp.ok || !resp.data) return null;
-  const text = (resp.data.candidates?.[0]?.content?.parts || [])
-    .map((p) => p.text || "")
-    .join("")
+  if (!resp.ok || !resp.data) {
+    return {
+      status: "error",
+      upstreamStatus: resp.status || 0,
+      errorCode: resp.errorStatus || (resp.timeout ? "TIMEOUT" : "UPSTREAM_ERROR"),
+      timeout: !!resp.timeout
+    };
+  }
+
+  const parts = resp.data.candidates?.[0]?.content?.parts || [];
+  // Bỏ qua các part suy nghĩ (thought: true) để không làm hỏng JSON kết quả
+  const text = parts
+    .filter((p) => !p.thought && typeof p.text === "string")
+    .map((p) => p.text)
+    .join("\n")
+    .replace(/```(?:json)?/gi, "")
     .trim();
-  if (!text) return null;
 
-  // Trích JSON an toàn
+  if (!text) {
+    return { status: "error", upstreamStatus: 502, errorCode: "EMPTY_MODEL_RESPONSE" };
+  }
+
   const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) return null;
+  if (!jsonMatch) {
+    return { status: "error", upstreamStatus: 502, errorCode: "BAD_MODEL_JSON" };
+  }
   try {
     const parsed = JSON.parse(jsonMatch[0]);
-    return validateModelItem(parsed);
+    if (parsed && parsed.found === false) {
+      return { status: "not_found" };
+    }
+    const item = validateModelItem(parsed);
+    if (item) return { status: "found", item };
+    return { status: "error", upstreamStatus: 502, errorCode: "INVALID_MODEL_FIELDS" };
   } catch {
-    return null;
+    return { status: "error", upstreamStatus: 502, errorCode: "JSON_PARSE_ERROR" };
   }
 }
 
@@ -331,28 +367,41 @@ module.exports = async function handler(req, res) {
   }
 
   // 1. Đồ đóng gói: Open Food Facts trước
-  const offItem = await lookupOpenFoodFacts(query);
-  if (offItem) {
-    return res.status(200).json({ found: true, estimated: true, item: offItem });
+  const offRes = await lookupOpenFoodFacts(query);
+  if (offRes.status === "found" && offRes.item) {
+    return res.status(200).json({ found: true, estimated: true, item: offRes.item });
   }
 
   // 2. Model rẻ có tra web (chỉ khi có GEMINI_API_KEY trong env Vercel)
-  if (!process.env.GEMINI_API_KEY) {
-    return res.status(200).json({
+  if (!String(process.env.GEMINI_API_KEY || "").trim()) {
+    return res.status(503).json({
       found: false,
-      error: "not_found",
-      message: "Không tìm thấy trên Open Food Facts (và chưa cấu hình AI tra web). Hãy nhập tay bên dưới."
+      error: "lookup_error",
+      errorCode: "MISSING_API_KEY",
+      message: "Lỗi kết nối tra cứu (chưa cấu hình khóa AI trên máy chủ). Hãy nhập tay bên dưới."
     });
   }
 
-  const aiItem = await lookupGeminiWeb(query);
-  if (aiItem) {
-    return res.status(200).json({ found: true, estimated: true, item: aiItem });
+  const aiRes = await lookupGeminiWeb(query);
+  if (aiRes.status === "found" && aiRes.item) {
+    return res.status(200).json({ found: true, estimated: true, item: aiRes.item });
+  }
+
+  if (aiRes.status === "error") {
+    const httpOut = aiRes.timeout ? 504 : 502;
+    const codeTag = aiRes.upstreamStatus ? `${aiRes.upstreamStatus}/${aiRes.errorCode}` : aiRes.errorCode;
+    return res.status(httpOut).json({
+      found: false,
+      error: "lookup_error",
+      upstreamStatus: aiRes.upstreamStatus || 0,
+      errorCode: aiRes.errorCode || "UPSTREAM_ERROR",
+      message: `Lỗi kết nối tra cứu (${codeTag}). Bạn có thể nhập tay bên dưới.`
+    });
   }
 
   return res.status(200).json({
     found: false,
     error: "not_found",
-    message: "Không tìm thấy dữ liệu chính xác cho món này. Hãy nhập tay bên dưới."
+    message: "Không tìm thấy món này trong dữ liệu tra cứu. Hãy nhập tay bên dưới."
   });
 };

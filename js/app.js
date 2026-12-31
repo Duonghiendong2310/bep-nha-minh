@@ -1208,7 +1208,7 @@
 
       async function callServerFoodLookup(queryName) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 11000);
+        const timer = setTimeout(() => ctrl.abort(), 16000);
         const isStaticPages = /\.github\.io$/i.test(window.location.hostname);
         const apiUrl = isStaticPages
           ? "https://bep-nha-minh-gamma.vercel.app/api/food-lookup"
@@ -1223,11 +1223,12 @@
           });
           let data = null;
           try { data = await res.json(); } catch {}
-          if (!res.ok) {
+          if (!res.ok || (data && data.error === "lookup_error")) {
             return {
               ok: false,
+              errorType: "connection",
               status: res.status,
-              message: (data && data.message) || "Không thể tra cứu tự động lúc này."
+              message: (data && data.message) || `Lỗi kết nối tra cứu (HTTP ${res.status}). Bạn có thể nhập tay bên dưới.`
             };
           }
           if (data && data.found && data.item) {
@@ -1236,13 +1237,15 @@
           return {
             ok: true,
             found: false,
-            message: (data && data.message) || "Không tìm thấy dữ liệu chính xác cho món này."
+            errorType: "not_found",
+            message: (data && data.message) || "Không tìm thấy món này. Hãy nhập tay bên dưới."
           };
         } catch (err) {
           return {
             ok: false,
             offline: true,
-            message: "Không có kết nối mạng hoặc máy chủ tra cứu chưa sẵn sàng."
+            errorType: "connection",
+            message: "Lỗi kết nối tra cứu (mất mạng hoặc quá thời gian chờ). Bạn có thể nhập tay bên dưới."
           };
         } finally {
           clearTimeout(timer);
@@ -1387,7 +1390,7 @@
         `;
       }
 
-      function renderFoodConfirmEditor({ rawText, parsed, foundItem, noticeText, isEstimated }) {
+      function renderFoodConfirmEditor({ rawText, parsed, foundItem, noticeText, isEstimated, errorType }) {
         const titleEl = document.getElementById("calPreviewTitle");
         const kcalEl = document.getElementById("calPreviewKcal");
         const macrosEl = document.getElementById("calPreviewMacros");
@@ -1415,14 +1418,17 @@
         if (foundItem) {
           titleEl.textContent = `${displayNameDefault} (ước tính)`;
           kcalEl.textContent = `~${valKcal} kcal`;
+        } else if (errorType === "connection") {
+          titleEl.textContent = `Lỗi kết nối tra cứu — Nhập tay "${rawText}"`;
+          kcalEl.textContent = "Lỗi kết nối";
         } else {
-          titleEl.textContent = `Nhập tay cho "${rawText}"`;
+          titleEl.textContent = `Không tìm thấy món "${rawText}"`;
           kcalEl.textContent = "Nhập tay";
         }
 
         const badgeHtml = foundItem
           ? `<div style="width:100%;margin-bottom:0.4rem;"><span class="online-badge">🌐 Ước tính · Nguồn: ${escHtml(foundItem.source)} — Kiểm tra/sửa rồi xác nhận</span></div>`
-          : `<div style="width:100%;margin-bottom:0.4rem;color:var(--vg-sienna);font-size:0.8rem;">${escHtml(noticeText || "Không tìm thấy dữ liệu chính xác — hãy nhập tay (không tự bịa số).")}</div>`;
+          : `<div style="width:100%;margin-bottom:0.4rem;color:var(--vg-sienna);font-size:0.8rem;">${escHtml(noticeText || (errorType === "connection" ? "Lỗi kết nối tra cứu. Bạn có thể nhập tay bên dưới." : "Không tìm thấy món này — hãy nhập tay (không tự bịa số)."))}</div>`;
 
         macrosEl.innerHTML = `
           ${badgeHtml}
@@ -1564,7 +1570,14 @@
           if (resp.ok && resp.found && resp.item) {
             renderFoodConfirmEditor({ rawText, parsed, foundItem: resp.item, isEstimated: true });
           } else {
-            renderFoodConfirmEditor({ rawText, parsed, foundItem: null, noticeText: resp.message, isEstimated: false });
+            renderFoodConfirmEditor({
+              rawText,
+              parsed,
+              foundItem: null,
+              noticeText: resp.message,
+              isEstimated: false,
+              errorType: resp.errorType || (resp.ok ? "not_found" : "connection")
+            });
           }
         } finally {
           isLookingUpOnline = false;
