@@ -367,59 +367,41 @@
           <span class="pill cobalt">Chế độ tập trung · Góc Tập Gym</span>
         </div>
 
-        <div class="section-header reveal" id="part5PageTitle" style="margin-bottom: 0.9rem;">
-          <h2>Dinh dưỡng &amp; Nhà mèo</h2>
+        <div class="section-header reveal" id="part5PageTitle" style="margin-bottom: 0.75rem;">
+          <h2>Dinh dưỡng &amp; Hiên Nhà Có Mèo</h2>
         </div>
 
-        <div id="part5SubtabsBar" style="margin-bottom: 0.9rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
-          <div class="bep2-subtabs" role="tablist" aria-label="Chuyển mục Dinh dưỡng và Nhà mèo">
+        <div id="part5SubtabsBar" style="margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+          <div class="bep2-subtabs" role="tablist" aria-label="Chuyển mục Dinh dưỡng và Hiên Nhà Có Mèo">
             <button type="button" class="bep2-subtab active" id="subtabNutritionBtn" role="tab">📊 Dinh dưỡng</button>
-            <button type="button" class="bep2-subtab" id="subtabCatsBtn" role="tab">🐱 Nhà mèo (30 mèo)</button>
+            <button type="button" class="bep2-subtab" id="subtabCatsBtn" role="tab">🐱 Hiên Nhà Có Mèo (30 mèo)</button>
           </div>
           <span class="pill cypress" id="dailyFiberNote" style="display:none;">🌿 Chất xơ hôm nay: 0g</span>
         </div>
 
-        <!-- PHẦN 5B: NHÀ MÈO (Hiển thị khi chọn tab Nhà mèo) -->
+        <!-- PHẦN 5B: HIÊN NHÀ CÓ MÈO (Hiển thị khi chọn tab Hiên Nhà Có Mèo) -->
         <div id="catHouseWrap" style="display:none;">
           <div id="catCollectionHost"></div>
           <div id="catHouseExtensions"></div>
         </div>
 
-        <!-- PHẦN 5A: TRA CỨU DINH DƯỠNG TỪNG MÓN THEO KHẨU PHẦN -->
-        <div class="glass-surface bep2-card reveal" id="dishNutritionExplorer">
-          <h3 class="bep2-card-title">
-            <span>🥗 Thông tin dinh dưỡng từng món (thay đổi theo khẩu phần)</span>
-          </h3>
-          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
-            <select id="nutrDishSelect" aria-label="Chọn món ăn để xem dinh dưỡng" style="flex:1;min-width:220px;padding:0.54rem 0.78rem;border-radius:12px;border:1px solid rgba(45,83,138,0.22);background:rgba(255,253,248,0.92);font-family:inherit;font-size:0.86rem;"></select>
-            <div class="bep2-chips" id="nutrPortionChips" style="margin:0;">
-              <button type="button" class="chip-btn" data-nmult="0.5">0.5x</button>
-              <button type="button" class="chip-btn active" data-nmult="1">1x</button>
-              <button type="button" class="chip-btn" data-nmult="1.5">1.5x</button>
-              <button type="button" class="chip-btn" data-nmult="2">2x</button>
-              <button type="button" class="chip-btn" data-nmult="4">4x</button>
-            </div>
-          </div>
-          <div id="nutrDishStats"></div>
-        </div>
-
-        <!-- BƯỚC 1: CÒN THIẾU BAO NHIÊU (CALO & ĐẠM + GỢI Ý BÙ ĐẠM) -->
-        <div class="gym-gap-card glass-surface reveal" id="gymGapCard">
+        <!-- BƯỚC 1: CÒN THIẾU BAO NHIÊU HÔM NAY -->
+        <div class="gym-gap-card glass-surface reveal" id="gymGapCard" style="margin-bottom: 0.85rem;">
           <div class="glass-content">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-              <strong style="font-size: 0.98rem; color: var(--vg-midnight);">Còn thiếu bao nhiêu hôm nay</strong>
-              <button type="button" class="chip-btn" id="btnNeedTdee" style="display: none; font-size: 0.78rem; padding: 0.3rem 0.72rem;">Tính mục tiêu</button>
+              <strong style="font-size: 0.94rem; color: var(--vg-midnight);">Còn thiếu bao nhiêu hôm nay</strong>
+              <button type="button" class="chip-btn" id="btnNeedTdee" style="display: none; font-size: 0.76rem; padding: 0.28rem 0.68rem;">Tính mục tiêu</button>
             </div>
             <div class="gym-gap-bars">
               <div>
-                <div class="cal-progress-head" style="margin-bottom: 0.25rem;">
+                <div class="cal-progress-head" style="margin-bottom: 0.2rem;">
                   <span>Calo</span>
                   <strong id="gapKcalText" style="color: var(--vg-cypress);">Còn 2.150 kcal</strong>
                 </div>
                 <div class="cal-progress-track"><div class="cal-progress-fill" id="gapKcalBar"></div></div>
               </div>
               <div>
-                <div class="cal-progress-head" style="margin-bottom: 0.25rem;">
+                <div class="cal-progress-head" style="margin-bottom: 0.2rem;">
                   <span>Đạm</span>
                   <strong id="gapProteinText" style="color: var(--vg-cobalt);">Còn 122 g đạm</strong>
                 </div>
@@ -430,180 +412,174 @@
           </div>
         </div>
 
-        <!-- GYM TOOL 1: TDEE & MACRO CALCULATOR -->
-        <div class="gym-sub-header reveal" style="margin-top: 0;">
-          <h3>1. Máy tính TDEE &amp; Mục tiêu Calo mỗi ngày</h3>
-          <span class="pill cobalt">Công thức Mifflin-St Jeor</span>
-        </div>
-
-        <div class="tdee-grid reveal">
-          <form class="tdee-form-card glass-surface" id="tdeeForm">
-            <div class="glass-content">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                <h3>Nhập chỉ số cơ thể của bạn</h3>
-                <span class="pill cypress" id="profileSavedPill">✓ Tự động lưu hồ sơ</span>
-              </div>
-              <p class="form-sub">Chỉ số được tự động lưu trên máy, lần sau quay lại bạn không cần nhập lại.</p>
-
-              <div class="field">
-                <label>Giới tính</label>
-                <div class="gender-toggle">
-                  <label class="gender-option">
-                    <input type="radio" name="gender" value="male" checked />
-                    <span>Nam</span>
-                  </label>
-                  <label class="gender-option">
-                    <input type="radio" name="gender" value="female" />
-                    <span>Nữ</span>
-                  </label>
-                </div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="field">
-                  <label for="ageInput">Tuổi</label>
-                  <input type="number" id="ageInput" min="6" max="80" value="28" required />
-                </div>
-                <div class="field">
-                  <label for="weightInput">Cân nặng (kg)</label>
-                  <input type="number" id="weightInput" min="35" max="160" step="0.5" value="68" required />
-                </div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="field">
-                  <label for="heightInput">Chiều cao (cm)</label>
-                  <input type="number" id="heightInput" min="130" max="220" value="172" required />
-                </div>
-                <div class="field">
-                  <label for="activityInput">Tần suất tập gym</label>
-                  <select id="activityInput">
-                    <option value="1.2">Ít vận động (văn phòng)</option>
-                    <option value="1.375">Nhẹ (1–2 buổi / tuần)</option>
-                    <option value="1.55" selected>Trung bình (3–5 buổi / tuần)</option>
-                    <option value="1.725">Năng động (6–7 buổi / tuần)</option>
-                    <option value="1.9">Cường độ cao (2 buổi / ngày)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="field">
-                  <label for="goalInput">Mục tiêu</label>
-                  <select id="goalInput">
-                    <option value="cut" selected>Giảm mỡ (-400 kcal)</option>
-                    <option value="maintain">Giữ cân (bằng TDEE)</option>
-                    <option value="bulk">Tăng cơ (+300 kcal)</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="proteinPerKgInput">Đạm (g / kg cân)</label>
-                  <select id="proteinPerKgInput">
-                    <option value="1.6">1,6 g/kg</option>
-                    <option value="1.7">1,7 g/kg</option>
-                    <option value="1.8" selected>1,8 g/kg (mặc định)</option>
-                    <option value="1.9">1,9 g/kg</option>
-                    <option value="2.0">2,0 g/kg</option>
-                    <option value="2.1">2,1 g/kg</option>
-                    <option value="2.2">2,2 g/kg</option>
-                  </select>
-                </div>
-              </div>
-
-              <button type="submit" class="btn btn-cypress" style="width: 100%; margin-top: 0.4rem;">
-                Tính TDEE &amp; Cập nhật mục tiêu Calo
-              </button>
-            </div>
-          </form>
-
-          <div class="tdee-result-card glass-surface glass-auto-sweep delay-1" id="tdeeResultCard">
-            <div class="glass-content">
-              <div id="under18NutritionNotice" class="bep2-warn-banner" style="display:none;margin:0 0 0.75rem;">
-                <strong>🛡️ Bảo vệ dinh dưỡng cho người dưới 18 tuổi:</strong> Không đặt mục tiêu giảm cân, không cắt giảm calo và <strong>không dùng công thức Mifflin-St Jeor</strong> của người trưởng thành để áp mức calo. Hãy tập trung ăn đủ 3 bữa cân bằng cho sự phát triển khỏe mạnh.
-              </div>
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-                <h3>Kết quả &amp; Khẩu phần gợi ý</h3>
-                <span class="pill gold" id="tdeeGoalTag">Giảm mỡ bền vững</span>
-              </div>
-
-              <div class="tdee-metrics">
-                <div class="metric-box">
-                  <small>BMR cơ bản</small>
-                  <strong id="bmrVal">1.645</strong>
-                  <span style="font-size: 0.74rem; color: var(--ink-muted);">kcal</span>
-                </div>
-                <div class="metric-box">
-                  <small>TDEE mỗi ngày</small>
-                  <strong id="tdeeVal">2.550</strong>
-                  <span style="font-size: 0.74rem; color: var(--ink-muted);">kcal</span>
-                </div>
-                <div class="metric-box highlight">
-                  <small>Mục tiêu nạp</small>
-                  <strong id="targetVal">2.150</strong>
-                  <span style="font-size: 0.74rem; color: var(--vg-ochre-deep);">kcal / ngày</span>
-                </div>
-              </div>
-
-              <div class="macro-bars">
-                <div class="macro-bar-row">
-                  <div class="top">
-                    <span><strong>Chất đạm (Protein)</strong> · Nuôi cơ, no lâu</span>
-                    <strong id="proteinOut">183g (34%)</strong>
-                  </div>
-                  <div class="bar-track"><div class="bar-fill bar-protein" id="proteinBar"></div></div>
-                </div>
-                <div class="macro-bar-row">
-                  <div class="top">
-                    <span><strong>Tinh bột (Carbs)</strong> · Năng lượng tập luyện</span>
-                    <strong id="carbOut">204g (38%)</strong>
-                  </div>
-                  <div class="bar-track"><div class="bar-fill bar-carb" id="carbBar"></div></div>
-                </div>
-                <div class="macro-bar-row">
-                  <div class="top">
-                    <span><strong>Chất béo tốt (Fat)</strong> · Nội tiết &amp; hấp thu</span>
-                    <strong id="fatOut">67g (28%)</strong>
-                  </div>
-                  <div class="bar-track"><div class="bar-fill bar-fat" id="fatBar"></div></div>
-                </div>
-                <div class="macro-bar-row">
-                  <div class="top">
-                    <span><strong>Lượng muối tối đa/ngày (dân Gym ăn nhạt)</strong> · Hạn chế tích nước</span>
-                    <strong id="saltTargetOut">3.5g (~1.400mg Natri)</strong>
-                  </div>
-                  <div class="bar-track"><div class="bar-fill bar-salt" id="saltTargetBar"></div></div>
-                </div>
-              </div>
-
-              <div class="daily-plan-box">
-                <div class="daily-plan-top">
-                  <h4 id="planHeading">Lịch ăn Gym dễ nấu khớp 2.150 kcal:</h4>
-                  <div class="plan-day-tabs" id="gymPlanTabs">
-                    <button type="button" class="plan-day-btn active" data-gym-day="0">Ngày 1 · Gà &amp; Trứng</button>
-                    <button type="button" class="plan-day-btn" data-gym-day="1">Ngày 2 · Heo &amp; Đậu</button>
-                    <button type="button" class="plan-day-btn" data-gym-day="2">Ngày 3 · Cá &amp; Tôm</button>
-                  </div>
-                </div>
-                <ul class="daily-plan-list" id="dailyPlanList"></ul>
-                <p id="planBudgetNote" style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 0.65rem;"></p>
+        <!-- LỊCH ĂN DỄ NẤU (GỌN GÀNG, DỄ LƯỚT) -->
+        <div class="glass-surface bep2-card reveal bep2-easy-plan-card" id="easyMealPlanCard">
+          <div class="daily-plan-box" style="margin-top: 0; padding: 0; background: transparent; border: none;">
+            <div class="daily-plan-top">
+              <h4 id="planHeading">Lịch ăn dễ nấu</h4>
+              <div class="plan-day-tabs" id="gymPlanTabs">
+                <button type="button" class="plan-day-btn active" data-gym-day="0">Ngày 1 · Gà &amp; Trứng</button>
+                <button type="button" class="plan-day-btn" data-gym-day="1">Ngày 2 · Heo &amp; Đậu</button>
+                <button type="button" class="plan-day-btn" data-gym-day="2">Ngày 3 · Cá &amp; Tôm</button>
               </div>
             </div>
+            <ul class="daily-plan-list" id="dailyPlanList"></ul>
+            <p id="planBudgetNote" style="font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.45rem; margin-bottom: 0;"></p>
           </div>
         </div>
 
-        <!-- GYM TOOL 2: FOOD CALORIE CALCULATOR (NHẬP "3 CỦ KHOAI" RA NGAY CALO) -->
-        <div class="gym-sub-header reveal">
-          <h3>2. Tính Calo Món Ăn Hôm Nay (Nhập nhanh theo món &amp; số lượng)</h3>
-          <span class="pill cypress">Tự động so với mục tiêu TDEE</span>
-        </div>
+        <!-- TDEE & MỤC TIÊU CALO (THU GỌN MẶC ĐỊNH CHO GỌN PHẦN DINH DƯỠNG) -->
+        <details class="compact-details reveal" id="tdeeSectionDetails" style="margin: 0.85rem 0;">
+          <summary>⚙️ Máy tính TDEE &amp; Mục tiêu Calo mỗi ngày (bấm để mở)</summary>
+          <div class="compact-details-body" style="padding-top: 0.65rem;">
+            <div class="tdee-grid">
+              <form class="tdee-form-card glass-surface" id="tdeeForm">
+                <div class="glass-content">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <h3>Nhập chỉ số cơ thể</h3>
+                    <span class="pill cypress" id="profileSavedPill">✓ Tự động lưu</span>
+                  </div>
 
-        <div class="calorie-grid reveal">
+                  <div class="field">
+                    <label>Giới tính</label>
+                    <div class="gender-toggle">
+                      <label class="gender-option">
+                        <input type="radio" name="gender" value="male" checked />
+                        <span>Nam</span>
+                      </label>
+                      <label class="gender-option">
+                        <input type="radio" name="gender" value="female" />
+                        <span>Nữ</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="field">
+                      <label for="ageInput">Tuổi</label>
+                      <input type="number" id="ageInput" min="6" max="80" value="28" required />
+                    </div>
+                    <div class="field">
+                      <label for="weightInput">Cân nặng (kg)</label>
+                      <input type="number" id="weightInput" min="35" max="160" step="0.5" value="68" required />
+                    </div>
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="field">
+                      <label for="heightInput">Chiều cao (cm)</label>
+                      <input type="number" id="heightInput" min="130" max="220" value="172" required />
+                    </div>
+                    <div class="field">
+                      <label for="activityInput">Tần suất tập gym</label>
+                      <select id="activityInput">
+                        <option value="1.2">Ít vận động (văn phòng)</option>
+                        <option value="1.375">Nhẹ (1–2 buổi / tuần)</option>
+                        <option value="1.55" selected>Trung bình (3–5 buổi / tuần)</option>
+                        <option value="1.725">Năng động (6–7 buổi / tuần)</option>
+                        <option value="1.9">Cường độ cao (2 buổi / ngày)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="field">
+                      <label for="goalInput">Mục tiêu</label>
+                      <select id="goalInput">
+                        <option value="cut" selected>Giảm mỡ (-400 kcal)</option>
+                        <option value="maintain">Giữ cân (bằng TDEE)</option>
+                        <option value="bulk">Tăng cơ (+300 kcal)</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="proteinPerKgInput">Đạm (g / kg cân)</label>
+                      <select id="proteinPerKgInput">
+                        <option value="1.6">1,6 g/kg</option>
+                        <option value="1.7">1,7 g/kg</option>
+                        <option value="1.8" selected>1,8 g/kg (mặc định)</option>
+                        <option value="1.9">1,9 g/kg</option>
+                        <option value="2.0">2,0 g/kg</option>
+                        <option value="2.1">2,1 g/kg</option>
+                        <option value="2.2">2,2 g/kg</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn btn-cypress" style="width: 100%; margin-top: 0.4rem;">
+                    Tính TDEE &amp; Cập nhật mục tiêu Calo
+                  </button>
+                </div>
+              </form>
+
+              <div class="tdee-result-card glass-surface glass-auto-sweep delay-1" id="tdeeResultCard">
+                <div class="glass-content">
+                  <div id="under18NutritionNotice" class="bep2-warn-banner" style="display:none;margin:0 0 0.75rem;">
+                    <strong>🛡️ Bảo vệ dinh dưỡng cho người dưới 18 tuổi:</strong> Không đặt mục tiêu giảm cân, không cắt giảm calo và <strong>không dùng công thức Mifflin-St Jeor</strong> của người trưởng thành để áp mức calo. Hãy tập trung ăn đủ 3 bữa cân bằng cho sự phát triển khỏe mạnh.
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <h3>Kết quả &amp; Khẩu phần gợi ý</h3>
+                    <span class="pill gold" id="tdeeGoalTag">Giảm mỡ bền vững</span>
+                  </div>
+
+                  <div class="tdee-metrics">
+                    <div class="metric-box">
+                      <small>BMR cơ bản</small>
+                      <strong id="bmrVal">1.645</strong>
+                      <span style="font-size: 0.74rem; color: var(--ink-muted);">kcal</span>
+                    </div>
+                    <div class="metric-box">
+                      <small>TDEE mỗi ngày</small>
+                      <strong id="tdeeVal">2.550</strong>
+                      <span style="font-size: 0.74rem; color: var(--ink-muted);">kcal</span>
+                    </div>
+                    <div class="metric-box highlight">
+                      <small>Mục tiêu nạp</small>
+                      <strong id="targetVal">2.150</strong>
+                      <span style="font-size: 0.74rem; color: var(--vg-ochre-deep);">kcal / ngày</span>
+                    </div>
+                  </div>
+
+                  <div class="macro-bars">
+                    <div class="macro-bar-row">
+                      <div class="top">
+                        <span><strong>Chất đạm (Protein)</strong></span>
+                        <strong id="proteinOut">183g (34%)</strong>
+                      </div>
+                      <div class="bar-track"><div class="bar-fill bar-protein" id="proteinBar"></div></div>
+                    </div>
+                    <div class="macro-bar-row">
+                      <div class="top">
+                        <span><strong>Tinh bột (Carbs)</strong></span>
+                        <strong id="carbOut">204g (38%)</strong>
+                      </div>
+                      <div class="bar-track"><div class="bar-fill bar-carb" id="carbBar"></div></div>
+                    </div>
+                    <div class="macro-bar-row">
+                      <div class="top">
+                        <span><strong>Chất béo tốt (Fat)</strong></span>
+                        <strong id="fatOut">67g (28%)</strong>
+                      </div>
+                      <div class="bar-track"><div class="bar-fill bar-fat" id="fatBar"></div></div>
+                    </div>
+                    <div class="macro-bar-row">
+                      <div class="top">
+                        <span><strong>Lượng muối tối đa/ngày</strong></span>
+                        <strong id="saltTargetOut">3.5g (~1.400mg Natri)</strong>
+                      </div>
+                      <div class="bar-track"><div class="bar-fill bar-salt" id="saltTargetBar"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- NHẬT KÝ ĂN UỐNG & GHI MÓN NHANH -->
+        <div class="calorie-grid reveal" style="margin-top: 0.25rem;">
           <div class="cal-card glass-surface" id="calCalculatorCard">
             <div class="glass-content">
-              <h4 style="font-size: 1.24rem; margin-bottom: 0.35rem;">Hôm nay bạn ăn gì? Nhập thử ngay</h4>
-              <p style="font-size: 0.87rem; color: var(--ink-secondary); margin-bottom: 1rem;">
-                Gõ tự nhiên như <strong>"3 củ khoai"</strong>, <strong>"2 quả trứng"</strong>, <strong>"1.5 chén cơm"</strong>, <strong>"200g ức gà"</strong> hoặc nhấn các gợi ý nhanh bên dưới.
-              </p>
+              <h4 style="font-size: 1.12rem; margin-bottom: 0.55rem;">🍽️ Ghi nhật ký ăn uống hôm nay</h4>
 
               <form class="quick-parse-form" id="quickCalForm">
                 <input

@@ -122,24 +122,10 @@
         document.getElementById("recipeModalTitle").textContent = dish.name;
         document.getElementById("recipeModalDesc").innerHTML = formatBoldKimChi(dish.desc);
 
-        const baseCarb = dish.carb != null ? dish.carb : null;
-        const baseFat = dish.fat != null ? dish.fat : null;
-        const baseFiber = dish.fiber != null ? dish.fiber : null;
         const renderRecipeMeta = (mult) => {
-          const k = Math.round((dish.kcal || 0) * mult);
-          const p = Math.round((dish.protein || 0) * mult * 10) / 10;
-          const c = baseCarb != null ? Math.round(baseCarb * mult * 10) / 10 : null;
-          const f = baseFat != null ? Math.round(baseFat * mult * 10) / 10 : null;
-          const fb = baseFiber != null ? Math.round(baseFiber * mult * 10) / 10 : null;
-          const salt = Math.round((dish.saltG || 0.6) * mult * 10) / 10;
           const cost = Math.round((dish.pricePerPerson || 0) * mult);
           document.getElementById("recipeModalMeta").innerHTML = `
             <span class="pill gold">~${formatVND(cost)} (${mult} phần)</span>
-            <span class="pill cypress">${k} kcal · Đạm ${p}g</span>
-            ${c != null ? `<span class="pill cobalt">Tinh bột ${c}g</span>` : ""}
-            ${f != null ? `<span class="pill">Chất béo ${f}g</span>` : ""}
-            ${fb != null ? `<span class="pill cypress">Chất xơ ${fb}g</span>` : ""}
-            <span class="pill">🧂 ${salt}g muối</span>
             <span class="pill">⏱ ${dish.prepTime || "15 phút"} · ${dish.difficulty || "Dễ"}</span>
             <div style="width:100%;display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;margin-top:0.25rem;">
               <small style="color:var(--ink-secondary);font-weight:600;">Khẩu phần:</small>
@@ -979,7 +965,7 @@
           btn.classList.toggle("active", Number(btn.dataset.gymDay) === activeGymPlanIdx);
         });
 
-        document.getElementById("planHeading").textContent = `Lịch ăn dễ nấu khớp ${target.toLocaleString("vi-VN")} kcal:`;
+        document.getElementById("planHeading").textContent = "Lịch ăn dễ nấu";
         const listEl = document.getElementById("dailyPlanList");
         listEl.innerHTML = meals
           .map((m, idx) => `
@@ -987,18 +973,17 @@
               <div class="plan-meal-main">
                 <div class="plan-meal-head">
                   <span class="meal-time-tag">${m.tag}</span>
-                  <span class="plan-meal-prep">${m.prep}</span>
+                  <span class="plan-meal-prep">${m.prep} · ~${formatVND(m.price)}</span>
                 </div>
                 <div class="plan-meal-desc">${m.desc}</div>
-                <div class="plan-meal-meta">~${m.kcal} kcal · ${m.p}g đạm · ước tính ~${formatVND(m.price)}</div>
               </div>
-              <button type="button" class="plan-log-btn" data-log-plan-idx="${idx}" title="Ghi bữa này vào Nhật ký Calo">+ Ghi</button>
+              <button type="button" class="plan-log-btn" data-log-plan-idx="${idx}" title="Ghi bữa này vào Nhật ký">+ Ghi</button>
             </li>
           `)
           .join("");
 
         document.getElementById("planBudgetNote").textContent =
-          `✦ 100% nguyên liệu bán sẵn ngoài chợ/siêu thị · Tổng ước tính ~${formatVND(totalCost)}/ngày (~${totalP}g đạm). Nhấn "+ Ghi" để cộng thẳng vào Nhật ký Calo bên dưới.`;
+          `✦ Tổng ước tính ~${formatVND(totalCost)}/ngày · Nhấn "+ Ghi" để lưu nhanh vào nhật ký.`;
 
         listEl.querySelectorAll("[data-log-plan-idx]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -2337,6 +2322,8 @@
 
       // Bước 1: Còn thiếu bao nhiêu (Calo & Đạm + gợi ý 2-3 món bù đạm không vượt calo)
       document.getElementById("btnNeedTdee").addEventListener("click", () => {
+        const det = document.getElementById("tdeeSectionDetails");
+        if (det) det.open = true;
         tdeeForm.scrollIntoView({ behavior: "smooth", block: "center" });
       });
 
@@ -3266,7 +3253,7 @@
           const m = d.meal;
           const dishesHtml = m.dishes.map((dish) => `
             <div class="dish">
-              <div class="dish-title">${dish.role}: <strong>${dish.name}</strong> <span>(${dish.prepTime} · ${dish.kcal} kcal · ${dish.protein}g đạm · Muối ${dish.saltG || 0.6}g)</span></div>
+              <div class="dish-title">${dish.role}: <strong>${dish.name}</strong> <span>(${dish.prepTime})</span></div>
               <div class="steps">${dish.steps.map((s, i) => `<div>${i + 1}. ${s}</div>`).join("")}</div>
               <div class="tip">Mẹo bếp trưởng: ${dish.secretTip}</div>
             </div>

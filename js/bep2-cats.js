@@ -196,7 +196,7 @@
       house.unlockedDecor = Array.from(unlocked);
       house.placedDecor = Array.from(placed);
       window.Bep2Store.saveCatHouse(house);
-      if (window.BepV1) window.BepV1.showToast(`✨ Đã mở khóa và đặt "${item.name}" vào Phòng mèo!`);
+      if (window.BepV1) window.BepV1.showToast(`✨ Đã mở khóa và đặt "${item.name}" vào Hiên Nhà Có Mèo!`);
       renderCatHouse();
       return;
     }
@@ -354,10 +354,10 @@
         </div>
       </div>
 
-      <!-- PHÒNG MÈO 2.5D & TRANG TRÍ PHÒNG -->
+      <!-- HIÊN NHÀ CÓ MÈO & TRANG TRÍ PHÒNG -->
       <div class="glass-surface bep2-card">
         <h3 class="bep2-card-title">
-          <span>🏠 Phòng mèo 2.5D &amp; Trang trí phòng</span>
+          <span>🏠 Hiên Nhà Có Mèo</span>
           <span class="pill">Đang ở phòng: ${roomCatIds.length}/6 mèo</span>
         </h3>
         <div id="catRoomStage"></div>

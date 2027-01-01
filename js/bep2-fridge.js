@@ -34,7 +34,7 @@
       id: dish.id,
       title: dish.name,
       region: "Bữa sáng gia đình",
-      gymTip: `Món sáng ~${dish.kcal} kcal · ${dish.protein}g đạm · ${dish.carb}g tinh bột · ${dish.fat}g béo · ${dish.fiber}g chất xơ.`
+      gymTip: "Món nấu nhanh gọn, dễ làm tại nhà."
     };
     window.BepV1.openRecipeModal(pseudoMeal, dish);
   }
