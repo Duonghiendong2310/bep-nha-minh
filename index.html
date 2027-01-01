@@ -412,21 +412,26 @@
           </div>
         </div>
 
-        <!-- LỊCH ĂN DỄ NẤU (GỌN GÀNG, DỄ LƯỚT) -->
-        <div class="glass-surface bep2-card reveal bep2-easy-plan-card" id="easyMealPlanCard">
-          <div class="daily-plan-box" style="margin-top: 0; padding: 0; background: transparent; border: none;">
-            <div class="daily-plan-top">
-              <h4 id="planHeading">Lịch ăn dễ nấu</h4>
-              <div class="plan-day-tabs" id="gymPlanTabs">
-                <button type="button" class="plan-day-btn active" data-gym-day="0">Ngày 1 · Gà &amp; Trứng</button>
-                <button type="button" class="plan-day-btn" data-gym-day="1">Ngày 2 · Heo &amp; Đậu</button>
-                <button type="button" class="plan-day-btn" data-gym-day="2">Ngày 3 · Cá &amp; Tôm</button>
+        <!-- LỊCH ĂN DỄ NẤU (THU GỌN GIỐNG MÁY TÍNH TDEE — BẤM ĐỂ MỞ) -->
+        <details class="compact-details reveal" id="easyMealPlanDetails" style="margin: 0.75rem 0;">
+          <summary>🍱 Lịch ăn dễ nấu (bấm để mở)</summary>
+          <div class="compact-details-body" style="padding-top: 0.65rem;">
+            <div class="glass-surface bep2-card bep2-easy-plan-card" id="easyMealPlanCard" style="margin-bottom: 0;">
+              <div class="daily-plan-box" style="margin-top: 0; padding: 0; background: transparent; border: none;">
+                <div class="daily-plan-top">
+                  <h4 id="planHeading">Lịch ăn dễ nấu</h4>
+                  <div class="plan-day-tabs" id="gymPlanTabs">
+                    <button type="button" class="plan-day-btn active" data-gym-day="0">Ngày 1 · Gà &amp; Trứng</button>
+                    <button type="button" class="plan-day-btn" data-gym-day="1">Ngày 2 · Heo &amp; Đậu</button>
+                    <button type="button" class="plan-day-btn" data-gym-day="2">Ngày 3 · Cá &amp; Tôm</button>
+                  </div>
+                </div>
+                <ul class="daily-plan-list" id="dailyPlanList"></ul>
+                <p id="planBudgetNote" style="font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.45rem; margin-bottom: 0;"></p>
               </div>
             </div>
-            <ul class="daily-plan-list" id="dailyPlanList"></ul>
-            <p id="planBudgetNote" style="font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.45rem; margin-bottom: 0;"></p>
           </div>
-        </div>
+        </details>
 
         <!-- TDEE & MỤC TIÊU CALO (THU GỌN MẶC ĐỊNH CHO GỌN PHẦN DINH DƯỠNG) -->
         <details class="compact-details reveal" id="tdeeSectionDetails" style="margin: 0.85rem 0;">
@@ -662,6 +667,16 @@
                 </div>
                 <div class="cal-progress-track">
                   <div class="cal-progress-fill" id="logProgressBar"></div>
+                </div>
+              </div>
+
+              <div class="salt-progress-wrap" style="margin-bottom: 0.55rem;">
+                <div class="cal-progress-head">
+                  <span>🥩 Đạm hôm nay: <strong id="logTotalProtein" style="color: var(--vg-cobalt);">0g</strong> / <span id="logTargetProtein">122g</span></span>
+                  <strong id="logProteinStatus" style="color: var(--vg-cobalt);">Còn 122g đạm</strong>
+                </div>
+                <div class="cal-progress-track">
+                  <div class="bar-fill bar-protein" id="logProteinBar" style="height: 100%; width: 0%;"></div>
                 </div>
               </div>
 

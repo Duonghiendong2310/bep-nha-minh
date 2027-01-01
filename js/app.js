@@ -2056,6 +2056,28 @@
           barEl.classList.add("over");
         }
 
+        // Cập nhật thanh tiến độ Đạm nạp vào hôm nay (dưới Calo)
+        const pTotalEl = document.getElementById("logTotalProtein");
+        const pTargetEl = document.getElementById("logTargetProtein");
+        const pStatusEl = document.getElementById("logProteinStatus");
+        const pBarEl = document.getElementById("logProteinBar");
+        if (pTotalEl && pTargetEl && pStatusEl && pBarEl) {
+          const pRounded = Math.round(totalP);
+          const pTarget = Math.max(1, Math.round(currentTargetProteinG || 122));
+          const pDiff = pTarget - pRounded;
+          const pPct = Math.min(100, Math.round((pRounded / pTarget) * 100));
+          pTotalEl.textContent = `${pRounded}g`;
+          pTargetEl.textContent = `${pTarget}g`;
+          pBarEl.style.width = pPct + "%";
+          if (pDiff > 0) {
+            pStatusEl.textContent = `Còn ${pDiff}g đạm`;
+            pStatusEl.style.color = "var(--vg-cobalt)";
+          } else {
+            pStatusEl.textContent = `Đủ đạm (${pRounded}/${pTarget}g)`;
+            pStatusEl.style.color = "var(--vg-cypress)";
+          }
+        }
+
         // Cập nhật thanh tiến độ Lượng muối nạp vào hôm nay
         const saltFmt = totalSalt.toFixed(1).replace(/\.0$/, "");
         const saltTargetFmt = currentTargetSaltG.toFixed(1).replace(/\.0$/, "");
