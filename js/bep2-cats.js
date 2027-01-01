@@ -308,13 +308,11 @@
       window.Bep2Store.saveCatHouse(house);
     }
 
-    const roomCats = (house.roomCatIds || [])
-      .filter((id) => ownedSet.has(id))
-      .map((id) => cats.find((c) => c.id === id))
-      .filter(Boolean);
+    const roomCatIds = (house.roomCatIds || []).filter((id) => ownedSet.has(id));
 
-    const placedDecorItems = DECOR_CATALOG.filter((d) => (house.placedDecor || []).includes(d.id));
-    const hasStarry = (house.placedDecor || []).includes("starry-window");
+    if (window.Bep2CatRoom && typeof window.Bep2CatRoom.destroy === "function") {
+      window.Bep2CatRoom.destroy();
+    }
 
     ext.innerHTML = `
       <div class="glass-surface bep2-card" style="margin-top:0.85rem;">
@@ -356,22 +354,15 @@
         </div>
       </div>
 
-      <!-- PHÒNG MÈO & TRANG TRÍ PHÒNG -->
+      <!-- PHÒNG MÈO 2.5D & TRANG TRÍ PHÒNG -->
       <div class="glass-surface bep2-card">
         <h3 class="bep2-card-title">
-          <span>🏠 Phòng mèo &amp; Trang trí phòng</span>
-          <span class="pill">Đang ở phòng: ${roomCats.length}/6 mèo</span>
+          <span>🏠 Phòng mèo 2.5D &amp; Trang trí phòng</span>
+          <span class="pill">Đang ở phòng: ${roomCatIds.length}/6 mèo</span>
         </h3>
-        <div class="bep2-cat-room-stage ${hasStarry ? "has-starry-window" : ""}" id="catRoomStage">
-          <div class="bep2-room-decor-bar">
-            ${placedDecorItems.map((d) => `<span class="bep2-badge neutral">${d.icon} ${esc(d.name)}</span>`).join("")}
-          </div>
-          <div class="bep2-room-cats">
-            ${roomCats.length
-              ? roomCats.map((c) => `<div class="bep2-room-cat-item"><img src="cats/${esc(c.file)}" alt="${esc(c.name)}" /><span>${esc(c.name)}</span></div>`).join("")
-              : `<div style="font-size:0.84rem;color:var(--ink-secondary);text-align:center;padding:1rem 0;">Chưa có mèo nào trong phòng. Hãy hoàn thành nhiệm vụ hoặc Chốt ngày để đón mèo đầu tiên, rồi bấm vào mèo để mời vào phòng!</div>`
-            }
-          </div>
+        <div id="catRoomStage"></div>
+        <div style="font-size:0.76rem;color:var(--ink-secondary);margin-top:0.45rem;">
+          Chạm vào mèo để nhảy lên, thả tim &amp; trò chuyện · Chạm thảm, cuộn len hoặc đồ vật đã đặt để gọi mèo tương tác · Sau 18h phòng tự tối dịu ấm áp.
         </div>
         <div style="margin-top:0.75rem;">
           <div style="font-size:0.8rem;font-weight:700;color:var(--vg-midnight);margin-bottom:0.4rem;">Đồ trang trí phòng (mở bằng điểm Bếp):</div>
@@ -412,6 +403,14 @@
         </div>
       </div>
     `;
+
+    const roomStageEl = document.getElementById("catRoomStage");
+    if (roomStageEl && window.Bep2CatRoom && typeof window.Bep2CatRoom.mount === "function") {
+      window.Bep2CatRoom.mount(roomStageEl, {
+        roomCatIds,
+        placedDecor: house.placedDecor || ["mat-cream"]
+      });
+    }
 
     // Bind events
     ext.querySelectorAll("#catOwnerFilterChips button").forEach((b) => {

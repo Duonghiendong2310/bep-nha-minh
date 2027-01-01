@@ -687,3 +687,380 @@
     padding: 0.75rem 0.8rem;
   }
 }
+
+/* ============================================================
+   PHÒNG MÈO 2.5D — 3 TƯ THẾ, TƯƠNG TÁC VẬT LÝ & CHẾ ĐỘ SAU 18H
+============================================================ */
+.bep2-cat-room-25d {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 310px;
+  border-radius: 18px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  border: 1px solid rgba(198, 136, 34, 0.38);
+  box-shadow: 0 10px 26px rgba(34, 24, 12, 0.14);
+  background: #f5ebd6;
+}
+@media (max-width: 640px) {
+  .bep2-cat-room-25d {
+    aspect-ratio: auto;
+    height: 320px;
+    min-height: 320px;
+  }
+}
+
+.bep2-cat-room-25d > svg.room-bg-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bep2-cat-room-25d .scene-cats-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.bep2-cat-room-25d .scene-night-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 30% 36%, rgba(255, 206, 122, 0.14) 0%, rgba(15, 22, 48, 0.44) 70%, rgba(10, 14, 34, 0.58) 100%);
+  opacity: 0;
+  transition: opacity 0.65s ease;
+  z-index: 45;
+}
+.bep2-cat-room-25d.is-night .scene-night-tint { opacity: 1; }
+
+.bep2-cat-room-25d .scene-top-bar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  z-index: 52;
+  pointer-events: none;
+}
+
+.bep2-cat-room-25d .scene-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.88);
+  color: #3a2918;
+  border: 1px solid rgba(133, 79, 11, 0.22);
+  backdrop-filter: blur(4px);
+}
+.bep2-cat-room-25d.is-night .scene-pill {
+  background: rgba(20, 28, 56, 0.86);
+  color: #f8ecd5;
+  border-color: rgba(255, 214, 130, 0.3);
+}
+
+.bep2-cat-room-25d .scene-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: auto;
+}
+.bep2-cat-room-25d .scene-ctrl-btn {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(133, 79, 11, 0.26);
+  background: rgba(255, 252, 245, 0.92);
+  color: #2f2419;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.bep2-cat-room-25d .scene-ctrl-btn:hover { opacity: 0.9; }
+.bep2-cat-room-25d .scene-ctrl-btn:active { transform: scale(0.96); }
+.bep2-cat-room-25d.is-night .scene-ctrl-btn {
+  background: rgba(26, 36, 70, 0.9);
+  color: #f8ecd5;
+  border-color: rgba(255, 214, 130, 0.35);
+}
+
+.bep2-cat-room-25d .scene-empty-hint {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 252, 245, 0.92);
+  color: #3a2918;
+  border: 1px solid rgba(198, 136, 34, 0.35);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: center;
+  z-index: 48;
+  box-shadow: 0 8px 18px rgba(34, 24, 12, 0.14);
+}
+
+/* Animation chi tiết cho 30 mèo */
+.bep2-cat-room-25d .lid { transform: scaleY(0); transform-box: fill-box; transform-origin: top; animation: bepCatBk 4.5s infinite; }
+.bep2-cat-room-25d .t { transform-origin: 84px 118px; animation: bepCatTw 2.6s ease-in-out infinite; }
+.bep2-cat-room-25d .sp { transform-box: fill-box; transform-origin: center; animation: bepCatTk 1.8s ease-in-out infinite; }
+.bep2-cat-room-25d .fl { animation: bepCatFl 2.8s ease-in-out infinite; }
+.bep2-cat-room-25d .spin { transform-origin: 60px 70px; animation: bepCatSp 14s linear infinite; }
+.bep2-cat-room-25d .wg { transform-origin: 60px 95px; animation: bepCatWg 1.8s ease-in-out infinite; }
+@keyframes bepCatBk { 0%, 92%, 100% { transform: scaleY(0); } 96% { transform: scaleY(1); } }
+@keyframes bepCatTw { 50% { transform: rotate(10deg); } }
+@keyframes bepCatTk { 50% { transform: scale(0.45); opacity: 0.4; } }
+@keyframes bepCatFl { 50% { transform: translateY(-5px); } }
+@keyframes bepCatSp { to { transform: rotate(360deg); } }
+@keyframes bepCatWg { 50% { transform: scaleX(0.88); } }
+
+.bep2-cat-room-25d .cat-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 68%;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(64, 38, 14, 0.34) 0%, rgba(64, 38, 14, 0) 74%);
+  pointer-events: none;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+.bep2-cat-room-25d .cat-actor.is-jumping .cat-shadow {
+  transform: translateX(-50%) scale(0.72);
+  opacity: 0.45;
+}
+.bep2-cat-room-25d .cat-actor.pose-sleep .cat-shadow {
+  width: 82%;
+  height: 12px;
+  bottom: 4px;
+}
+
+.bep2-cat-room-25d .cat-actor {
+  position: absolute;
+  width: 82px;
+  height: 88px;
+  transform: translate(-50%, -84%) scale(var(--depth, 1));
+  cursor: pointer;
+  pointer-events: auto;
+  transition: left 2.9s cubic-bezier(0.42, 0, 0.58, 1), top 2.9s cubic-bezier(0.42, 0, 0.58, 1), transform 2.9s cubic-bezier(0.42, 0, 0.58, 1);
+  will-change: left, top, transform;
+}
+.bep2-cat-room-25d .cat-actor.pose-sleep {
+  width: 90px;
+  height: 66px;
+  transform: translate(-50%, -68%) scale(var(--depth, 1));
+}
+@media (max-width: 640px) {
+  .bep2-cat-room-25d .cat-actor { width: 64px; height: 70px; }
+  .bep2-cat-room-25d .cat-actor.pose-sleep { width: 72px; height: 54px; }
+}
+
+.bep2-cat-room-25d .cat-jump-wrap,
+.bep2-cat-room-25d .cat-walk-bob,
+.bep2-cat-room-25d .cat-flip {
+  width: 100%;
+  height: 100%;
+}
+.bep2-cat-room-25d .pose-layer { display: none; width: 100%; height: 100%; }
+.bep2-cat-room-25d .pose-layer svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.bep2-cat-room-25d .cat-actor.pose-sit .pose-layer.sit { display: block; }
+.bep2-cat-room-25d .cat-actor.pose-walk .pose-layer.walk { display: block; }
+.bep2-cat-room-25d .cat-actor.pose-sleep .pose-layer.sleep { display: block; }
+
+.bep2-cat-room-25d .cat-flip { transition: transform 0.22s ease; }
+.bep2-cat-room-25d .cat-actor.face-right .cat-flip { transform: scaleX(-1); }
+
+.bep2-cat-room-25d .cat-breathe {
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+  animation: bepCatBreathe 3.2s ease-in-out infinite;
+}
+@keyframes bepCatBreathe {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50% { transform: scaleY(1.036) scaleX(0.985); }
+}
+.bep2-cat-room-25d .cat-actor.pose-sleep .cat-breathe {
+  animation: bepSleepBreathe 4.2s ease-in-out infinite;
+}
+@keyframes bepSleepBreathe {
+  0%, 100% { transform: scaleY(0.97) scaleX(1.02); }
+  50% { transform: scaleY(1.035) scaleX(0.985); }
+}
+
+.bep2-cat-room-25d .leg-a { transform-box: fill-box; transform-origin: top center; animation: bepStrideA 0.44s ease-in-out infinite; }
+.bep2-cat-room-25d .leg-b { transform-box: fill-box; transform-origin: top center; animation: bepStrideB 0.44s ease-in-out infinite; }
+.bep2-cat-room-25d .walk-tail { transform-box: fill-box; transform-origin: bottom left; animation: bepWalkTail 0.65s ease-in-out infinite; }
+.bep2-cat-room-25d .cat-actor.pose-walk .cat-walk-bob { animation: bepWalkBob 0.44s ease-in-out infinite; }
+@keyframes bepStrideA { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+@keyframes bepStrideB { 0%, 100% { transform: rotate(16deg); } 50% { transform: rotate(-16deg); } }
+@keyframes bepWalkTail { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
+@keyframes bepWalkBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3.5px); } }
+
+.bep2-cat-room-25d .cat-actor.is-jumping .cat-jump-wrap {
+  animation: bepCatJump 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes bepCatJump {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-22px) scale(1.08, 0.96); }
+  68% { transform: translateY(-7px) scale(0.98, 1.03); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.bep2-cat-room-25d .zzz-bubble {
+  position: absolute;
+  top: -6px;
+  right: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+  opacity: 0;
+  animation: bepZzzFloat 3.2s ease-out infinite;
+  z-index: 30;
+}
+.bep2-cat-room-25d .zzz-bubble.d2 { animation-delay: 1.1s; right: 14px; font-size: 11px; }
+.bep2-cat-room-25d .zzz-bubble.d3 { animation-delay: 2.2s; right: 2px; font-size: 15px; }
+@keyframes bepZzzFloat {
+  0% { opacity: 0; transform: translate(0, 6px) scale(0.7); }
+  20% { opacity: 0.95; }
+  80% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate(14px, -26px) scale(1.15); }
+}
+
+.bep2-cat-room-25d .heart-pop {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  font-size: 17px;
+  pointer-events: none;
+  z-index: 50;
+  animation: bepHeartRise 1.05s ease-out forwards;
+}
+@keyframes bepHeartRise {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.5); }
+  20% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), -12px) scale(1.15); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -52px) scale(0.9); }
+}
+
+.bep2-cat-room-25d .cat-speech {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 175px;
+  padding: 5px 9px;
+  border-radius: 11px;
+  background: #fffdf8;
+  color: #2f2419;
+  border: 1.5px solid #d9b98b;
+  font-size: 11.5px;
+  line-height: 1.32;
+  font-weight: 600;
+  box-shadow: 0 8px 18px rgba(34, 24, 12, 0.22);
+  pointer-events: none;
+  z-index: 55;
+  text-align: center;
+  animation: bepSpeechIn 0.22s ease-out;
+}
+.bep2-cat-room-25d .cat-speech::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #fffdf8;
+}
+@keyframes bepSpeechIn {
+  from { opacity: 0; transform: translate(-50%, 6px) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.bep2-cat-room-25d .cat-name-tag {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 251, 242, 0.9);
+  color: #3a2918;
+  border: 1px solid rgba(133, 79, 11, 0.22);
+  pointer-events: none;
+}
+.bep2-cat-room-25d.is-night .cat-name-tag {
+  background: rgba(24, 31, 58, 0.88);
+  color: #f8ecd5;
+  border-color: rgba(255, 214, 130, 0.32);
+}
+
+.bep2-cat-room-25d .yarn-interactive {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bep2-cat-room-25d .decor-clickable { cursor: pointer; }
+.bep2-cat-room-25d .decor-clickable:hover { filter: brightness(1.05); }
+.bep2-cat-room-25d .plant-sway { transform-box: fill-box; transform-origin: bottom center; animation: bepPlantSway 0.85s ease-in-out 3; }
+@keyframes bepPlantSway { 0%, 100% { transform: rotate(0deg); } 28% { transform: rotate(-7deg); } 68% { transform: rotate(6deg); } }
+.bep2-cat-room-25d .tower-shake { transform-box: fill-box; transform-origin: bottom center; animation: bepTowerShake 0.14s ease-in-out 10; }
+@keyframes bepTowerShake { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+.bep2-cat-room-25d .pom-swing { transform-box: fill-box; transform-origin: top center; animation: bepPomSwing 0.5s ease-in-out 5; }
+@keyframes bepPomSwing { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(24deg); } 75% { transform: rotate(-22deg); } }
+.bep2-cat-room-25d .bowl-wiggle { transform-box: fill-box; transform-origin: center; animation: bepBowlWiggle 0.28s ease-in-out 6; }
+@keyframes bepBowlWiggle { 0%, 100% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(-4deg) scale(1.03); } }
+.bep2-cat-room-25d .cushion-squish { transform-box: fill-box; transform-origin: center bottom; animation: bepCushionSquish 0.55s ease-out forwards; }
+@keyframes bepCushionSquish { 0% { transform: scale(1, 1); } 50% { transform: scale(1.08, 0.86); } 100% { transform: scale(1.05, 0.92); } }
+.bep2-cat-room-25d .rug-ripple { transform-box: fill-box; transform-origin: center; animation: bepRugRipple 0.65s ease-in-out 4; }
+@keyframes bepRugRipple { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02, 0.985); } }
+
+.bep2-cat-room-25d .cat-actor.act-knead .cat-breathe { animation: bepCatKnead 0.55s ease-in-out infinite; }
+@keyframes bepCatKnead { 0%, 100% { transform: scaleY(0.92) scaleX(1.06) rotate(-2deg); } 50% { transform: scaleY(1.03) scaleX(0.97) rotate(2deg); } }
+.bep2-cat-room-25d .cat-actor.act-eat .cat-breathe { animation: bepCatEat 0.42s ease-in-out infinite; }
+@keyframes bepCatEat { 0%, 100% { transform: translateY(2px) rotate(0deg); } 50% { transform: translateY(9px) rotate(-10deg); } }
+.bep2-cat-room-25d .cat-actor.act-scratch .cat-breathe { animation: bepCatScratch 0.2s ease-in-out infinite; }
+@keyframes bepCatScratch { 0%, 100% { transform: translateY(0) scaleY(1.05); } 50% { transform: translateY(-9px) scaleY(1.1); } }
+.bep2-cat-room-25d .cat-actor.act-bat .cat-breathe { animation: bepCatBat 0.38s cubic-bezier(0.22, 1, 0.36, 1) 2; }
+@keyframes bepCatBat { 0%, 100% { transform: translateX(0) rotate(0deg); } 45% { transform: translateX(-10px) rotate(-12deg) scale(1.05); } }
+.bep2-cat-room-25d .cat-actor.act-nudge .cat-breathe { animation: bepCatNudge 0.65s ease-in-out 3; }
+@keyframes bepCatNudge { 0%, 100% { transform: translateX(0) rotate(0deg); } 50% { transform: translateX(7px) rotate(7deg); } }
+
+.bep2-cat-room-25d .fx-particle {
+  position: absolute;
+  pointer-events: none;
+  z-index: 42;
+  font-weight: 800;
+  animation: bepFxFloat 0.95s ease-out forwards;
+}
+@keyframes bepFxFloat {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+  25% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), -12px) scale(1.05); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), var(--dy, -36px)) rotate(var(--rot, 0deg)) scale(0.85); }
+}
+
+.bep2-cat-room-25d .night-only { opacity: 0; transition: opacity 0.65s ease; }
+.bep2-cat-room-25d .day-only { opacity: 1; transition: opacity 0.65s ease; }
+.bep2-cat-room-25d.is-night .night-only { opacity: 1; }
+.bep2-cat-room-25d.is-night .day-only { opacity: 0; }
+.bep2-cat-room-25d .firefly { opacity: 0; transition: opacity 0.8s ease; }
+.bep2-cat-room-25d.is-night .firefly { opacity: 1; animation: bepFireflyGlow 2.4s ease-in-out infinite; }
+@keyframes bepFireflyGlow {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-6px); }
+}
+
